@@ -60,7 +60,7 @@ export default async function KeputusanSesiPage({ params }: { params: Promise<{ 
         <>
           <PanelKesiapan data={data} />
           <Card>
-            <CardHeader><CardTitle>Keputusan kesiapan</CardTitle><CardDescription>“Dapat Dimulai” ditolak otomatis bila enam aspek kesiapan, dokumen wajib a sampai m, nominatif, atau rencana pengamanan belum lengkap. Periksa kelengkapan dokumen di halaman Kendali sesi.</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Keputusan kesiapan</CardTitle><CardDescription>“Dapat Dimulai” otomatis ditolak bila enam pemeriksaan kesiapan, dokumen wajib a sampai m, daftar WB yang ikut, atau rencana pengamanan belum lengkap. Periksa kelengkapan dokumen di halaman Kendali sesi.</CardDescription></CardHeader>
             <CardContent>
               <ActionForm action={decideReadiness} submit="Putuskan" fields={{ session_id: { v: sessionId }, keputusan: { s: "keputusan" }, catatan: { s: "catatan" }, syarat_pengajuan_ulang: { s: "syarat" } }}>
                 <div className="grid gap-4 sm:grid-cols-[14rem_1fr]">
@@ -77,7 +77,7 @@ export default async function KeputusanSesiPage({ params }: { params: Promise<{ 
       {berjalan && (
         <>
           <Card>
-            <CardHeader><CardTitle>Gangguan</CardTitle><CardDescription>Setiap gangguan harus diverifikasi sebelum status bisa dipulihkan ke HIJAU.</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Gangguan</CardTitle><CardDescription>Setiap gangguan harus dicek dulu sebelum status bisa kembali HIJAU.</CardDescription></CardHeader>
             <CardContent className="space-y-4">
               {data.gangguan.length === 0 && <p className="text-sm text-muted-foreground">Tidak ada gangguan tercatat.</p>}
               {data.gangguan.map((g) => (
@@ -120,10 +120,10 @@ export default async function KeputusanSesiPage({ params }: { params: Promise<{ 
 
           <PanelRekonsiliasi rek={data.rekonsiliasi} />
           <Card>
-            <CardHeader><CardTitle>Tutup kegiatan</CardTitle><CardDescription>Ditolak otomatis bila rekonsiliasi belum cocok.</CardDescription></CardHeader>
+            <CardHeader><CardTitle>Tutup kegiatan</CardTitle><CardDescription>Tidak bisa ditutup bila jumlah WB atau alat yang kembali belum sama dengan yang keluar.</CardDescription></CardHeader>
             <CardContent>
               <ActionForm action={closeSession} submit="Tutup kegiatan" variant="destructive" confirm="Tutup kegiatan ini? Setelah ditutup, sesi tidak bisa dibuka lagi." fields={{ session_id: { v: sessionId } }} disabled={!data.rekonsiliasi?.siapTutup}>
-                {!data.rekonsiliasi?.siapTutup && <p className="text-sm text-muted-foreground">Tombol aktif setelah semua syarat rekonsiliasi di atas terpenuhi.</p>}
+                {!data.rekonsiliasi?.siapTutup && <p className="text-sm text-muted-foreground">Tombol aktif setelah jumlah WB dan alat cocok dan syarat lain di atas terpenuhi.</p>}
               </ActionForm>
             </CardContent>
           </Card>
@@ -132,7 +132,7 @@ export default async function KeputusanSesiPage({ params }: { params: Promise<{ 
 
       {!ditutup && sesi.status_kesiapan !== "Menunggu" && (
         <Card>
-          <CardHeader><CardTitle>Tindak lanjut</CardTitle><CardDescription>Tugaskan dengan penanggung jawab dan tenggat; verifikasi setelah pelaksana menyatakan selesai.</CardDescription></CardHeader>
+          <CardHeader><CardTitle>Tindak lanjut</CardTitle><CardDescription>Tentukan penanggung jawab dan batas waktunya. Setelah pelaksana menyatakan selesai, cek hasilnya.</CardDescription></CardHeader>
           <CardContent className="space-y-6">
             {data.tindakLanjut.map((f) => (
               <div key={f.id} className="space-y-2 border-b pb-4 last:border-0">
