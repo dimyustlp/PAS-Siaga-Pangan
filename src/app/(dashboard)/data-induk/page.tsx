@@ -3,6 +3,7 @@ import { ClipboardCheck, Database, MapPin, Package, UserCheck, Users } from "luc
 import { ActionButton, ActionForm } from "@/components/shared/action-form";
 import { FormImporWb, FormLokasi } from "@/components/shared/forms-operator";
 import { PilihTitik } from "@/components/peta/pilih-titik";
+import { LipatanTitik } from "@/components/peta/lipatan-titik";
 import { ubahTitikLokasi } from "@/lib/actions/master";
 import { jarakMeter, tautanGoogleMaps, tulisJarak, tulisTitik } from "@/lib/geo";
 import { PilihUpt } from "@/components/shared/pilih-upt";
@@ -159,23 +160,25 @@ async function TabLokasi({ supabase, upt, bisa }: Props) {
               const ada = l.latitude != null && l.longitude != null;
               const t = ada ? { lat: Number(l.latitude), lng: Number(l.longitude) } : null;
               return (
-                <details key={l.id} className="rounded-xl border border-border bg-white/70">
-                  <summary className="flex cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 text-sm">
+                <LipatanTitik
+                  key={l.id}
+                  ringkas={<>
                     <span className="font-medium">{l.nama}</span>
                     <Pill tone={ada ? "hijau" : "kuning"}>{ada ? "Titik ada" : "Belum ada titik"}</Pill>
                     {t && <span className="font-mono text-xs text-muted-foreground">{tulisTitik(t)}</span>}
                     {t && pusat && <span className="text-xs text-muted-foreground">{tulisJarak(jarakMeter(pusat, t))} dari UPT</span>}
                     {t && <a href={tautanGoogleMaps(t)} target="_blank" rel="noreferrer" className="text-xs text-primary hover:underline">Google Maps</a>}
                     {bisa && <span className="ml-auto text-xs font-medium text-primary">{ada ? "Ubah titik" : "Atur titik"}</span>}
-                  </summary>
-                  {bisa && (
-                    <div className="border-t border-border/60 p-4">
-                      <ActionForm action={ubahTitikLokasi} submit="Simpan titik" success="Titik lokasi tersimpan." resetOnSuccess={false} fields={{ id: { v: l.id }, titik: { s: "titik" } }}>
-                        <PilihTitik name="titik" defaultValue={t ? tulisTitik(t) : ""} pusat={pusat} namaPusat={u?.nama ?? "UPT"} />
-                      </ActionForm>
-                    </div>
+                  </>}
+                >
+                  {bisa ? (
+                    <ActionForm action={ubahTitikLokasi} submit="Simpan titik" success="Titik lokasi tersimpan." resetOnSuccess={false} fields={{ id: { v: l.id }, titik: { s: "titik" } }}>
+                      <PilihTitik name="titik" defaultValue={t ? tulisTitik(t) : ""} pusat={pusat} namaPusat={u?.nama ?? "UPT"} />
+                    </ActionForm>
+                  ) : (
+                    <p className="text-xs text-muted-foreground">Hanya Operator UPT atau Administrator yang dapat mengubah titik.</p>
                   )}
-                </details>
+                </LipatanTitik>
               );
             })}
           </CardContent>
