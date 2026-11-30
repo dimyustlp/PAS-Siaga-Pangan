@@ -33,12 +33,28 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
   const supabase = await createClient();
   const [{ data: r }, { data: a }, { data: sesi }, { data: ov }, { data: pengawal }] = await Promise.all([
     supabase.from("v_rencana_kegiatan").select("*").eq("activity_id", id).maybeSingle(),
-    supabase.from("activities").select("batas_area,rute,titik_komunikasi,akses_warga").eq("id", id).maybeSingle(),
+    supabase.from("activities").select("batas_area,rute,titik_komunikasi,akses_warga,komoditas,tahap_pekerjaan,mitra,pendamping_teknis,jam_kegiatan,jam_kembali").eq("id", id).maybeSingle(),
     supabase.from("daily_sessions").select("id,tanggal_sesi,jumlah_narapidana,status_kesiapan,petugas_ids,dokumen_surat_perintah,dokumen_rencana_pengamanan").eq("activity_id", id).order("tanggal_sesi", { ascending: false }),
     supabase.from("v_session_overview").select("session_id,fase,status_keamanan").eq("activity_id", id),
     user.role === "operator" ? supabase.from("profiles").select("id,full_name,nip").eq("role", "pengawal").eq("is_active", true).order("full_name") : Promise.resolve({ data: [] as { id: string; full_name: string; nip: string | null }[] }),
   ]);
   if (!r) notFound();
+  // Nama WB per sesi dibaca lewat daftar_nominatif (cakupan sesuai peran), nama pengawal dari profil.
+  const daftarSesi = sesi ?? [];
+  const nomPerSesi = new Map<string, { inmate_id: string; nama: string; nomor_registrasi: string }[]>();
+  await Promise.all(
+    daftarSesi.map(async (s) => {
+      const { data } = await supabase.rpc("daftar_nominatif", { p_session: s.id });
+      nomPerSesi.set(s.id, Array.isArray(data) ? data : []);
+    }),
+  );
+  const idPetugas = [...new Set(daftarSesi.flatMap((s) => s.petugas_ids ?? []))];
+  const namaPetugas = new Map<string, string>();
+  if (idPetugas.length > 0) {
+    const { data: prof } = await supabase.from("profiles").select("id,full_name").in("id", idPetugas);
+    (prof ?? []).forEach((p) => namaPetugas.set(p.id, p.full_name));
+  }
+  const jam = a?.jam_kegiatan ? `${a.jam_kegiatan}${a.jam_kembali ? ` s.d. ${a.jam_kembali}` : ""} WIB` : null;
   const bisaUbah = user.role === "operator" && !!user.kodeUpt && user.kodeUpt === r.kode_upt;
   const daftarPengawal = pengawal ?? [];
   const fase = new Map((ov ?? []).map((o) => [o.session_id, o]));
@@ -72,6 +88,12 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
           <dl className="divide-y divide-border/60">
             <Baris k="UPT" v={`${r.upt_nama ?? "-"}${r.kanwil_nama ? ` · ${r.kanwil_nama}` : ""}`} />
             <Baris k="Periode" v={`${fmtTanggal(r.tanggal_mulai)}${r.rencana_berakhir ? ` s.d. ${fmtTanggal(r.rencana_berakhir)}` : ""}`} />
+            <Baris k="Uraian kegiatan" v={r.detail_kegiatan} />
+            <Baris k="Komoditas" v={a?.komoditas} />
+            <Baris k="Tahap pekerjaan" v={a?.tahap_pekerjaan} />
+            <Baris k="Jam kegiatan" v={jam} />
+            <Baris k="Mitra" v={a?.mitra} />
+            <Baris k="Pendamping teknis" v={a?.pendamping_teknis} />
             <Baris k="Luas lahan atau kolam" v={r.luas_lahan_ha != null ? `${r.luas_lahan_ha} ha` : null} />
             <Baris k="Nomor surat perintah" v={r.nomor_surat_perintah} />
             <Baris k="Nomor persetujuan" v={r.nomor_persetujuan} />
@@ -86,13 +108,13 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
       <Card className="overflow-hidden p-0">
         <div className="border-b border-border/60 px-4 py-3 font-semibold">Sesi harian dan lampirannya ({sesi?.length ?? 0})</div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[56rem] text-sm">
+          <table className="w-full min-w-[68rem] text-sm">
             <thead className="bg-secondary/60 text-left text-xs uppercase tracking-wide text-muted-foreground">
-              <tr><th className="px-4 py-2.5 font-medium">Tanggal</th><th className="px-3 py-2.5 font-medium">Kesiapan</th><th className="px-3 py-2.5 font-medium">Posisi</th><th className="px-3 py-2.5 text-right font-medium">WB</th><th className="px-3 py-2.5 font-medium">Pengawal bertugas</th><th className="px-3 py-2.5 font-medium">Lampiran</th><th className="px-3 py-2.5" /></tr>
+              <tr><th className="px-4 py-2.5 font-medium">Tanggal</th><th className="px-3 py-2.5 font-medium">Kesiapan</th><th className="px-3 py-2.5 font-medium">Posisi</th><th className="px-3 py-2.5 text-right font-medium">WB</th><th className="px-3 py-2.5 font-medium">Daftar WB</th><th className="px-3 py-2.5 font-medium">Pengawal bertugas</th><th className="px-3 py-2.5 font-medium">Lampiran</th><th className="px-3 py-2.5" /></tr>
             </thead>
             <tbody className="divide-y divide-border/60">
-              {(sesi ?? []).length === 0 && <tr><td colSpan={7} className="px-4 py-8 text-center text-muted-foreground">Belum ada sesi harian untuk rencana ini.</td></tr>}
-              {(sesi ?? []).map((s) => {
+              {daftarSesi.length === 0 && <tr><td colSpan={8} className="px-4 py-8 text-center text-muted-foreground">Belum ada sesi harian untuk rencana ini.</td></tr>}
+              {daftarSesi.map((s) => {
                 const o = fase.get(s.id);
                 return (
                   <tr key={s.id} className="align-top">
@@ -101,10 +123,24 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
                     <td className="px-3 py-3">{o?.fase ? <FasePill fase={o.fase} /> : "-"}</td>
                     <td className="px-3 py-3 text-right tabular-nums">{s.jumlah_narapidana}</td>
                     <td className="px-3 py-3">
+                      {(nomPerSesi.get(s.id) ?? []).length === 0 ? (
+                        <span className="text-xs text-muted-foreground">Nominatif belum diisi</span>
+                      ) : (
+                        <details>
+                          <summary className="cursor-pointer text-primary">Lihat {(nomPerSesi.get(s.id) ?? []).length} WB</summary>
+                          <ol className="mt-1.5 list-decimal space-y-0.5 pl-5 text-xs">
+                            {(nomPerSesi.get(s.id) ?? []).map((n) => (
+                              <li key={n.inmate_id}>{n.nama} <span className="text-muted-foreground">{n.nomor_registrasi}</span></li>
+                            ))}
+                          </ol>
+                        </details>
+                      )}
+                    </td>
+                    <td className="px-3 py-3">
                       {bisaUbah ? (
                         <PenugasanSesi sessionId={s.id} awal={s.petugas_ids ?? []} pengawal={daftarPengawal} />
                       ) : (
-                        <span className="text-sm">{(s.petugas_ids ?? []).length} pengawal</span>
+                        <span className="text-sm">{(s.petugas_ids ?? []).length === 0 ? "Belum ditugaskan" : (s.petugas_ids ?? []).map((pid) => namaPetugas.get(pid) ?? "Pengawal").join(", ")}</span>
                       )}
                     </td>
                     <td className="px-3 py-3">
