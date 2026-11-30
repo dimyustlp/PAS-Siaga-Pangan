@@ -98,12 +98,12 @@ function IsianSesi({ pengawal, awal }: { pengawal: Pengawal[]; awal?: Tables<"da
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label="Tanggal sesi" htmlFor="tanggal"><Input id="tanggal" name="tanggal" type="date" required defaultValue={awal?.tanggal_sesi} /></Field>
-      <Field label="Interval pemeriksaan berkala (menit)" htmlFor="interval" hint="Hitung WB setiap interval ini. 5 sampai 480 menit.">
+      <Field label="Hitung WB setiap (menit)" htmlFor="interval" hint="Jarak waktu antar penghitungan WB di lokasi, 5 sampai 480 menit.">
         <Input id="interval" name="interval" type="number" min={5} max={480} required defaultValue={awal?.interval_pemeriksaan ?? 60} />
       </Field>
       <Field label="Jumlah alat kerja" htmlFor="alat"><Input id="alat" name="alat" type="number" min={0} required defaultValue={awal?.jumlah_alat_kerja ?? 0} /></Field>
       <Field label="Rincian alat kerja" htmlFor="rincian"><Input id="rincian" name="rincian" defaultValue={awal?.rincian_alat ?? ""} placeholder="Mis. 10 cangkul, 5 sabit" /></Field>
-      <Field label="Bimker penanggung jawab" htmlFor="bimker"><Input id="bimker" name="bimker" defaultValue={awal?.bimker_penanggung_jawab ?? ""} /></Field>
+      <Field label="Pembimbing kerja (Bimker) penanggung jawab" htmlFor="bimker"><Input id="bimker" name="bimker" defaultValue={awal?.bimker_penanggung_jawab ?? ""} /></Field>
       <Field label="Petugas blok" htmlFor="blok"><Input id="blok" name="blok" defaultValue={awal?.petugas_blok ?? ""} /></Field>
       <Field label="Petugas P2U" htmlFor="p2u"><Input id="p2u" name="p2u" defaultValue={awal?.petugas_p2u ?? ""} /></Field>
       <label className="flex items-center gap-2 self-end pb-2 text-sm">
@@ -122,7 +122,7 @@ export function FormSesiBaru({ kegiatan, pengawal }: { kegiatan: { id: string; l
     <ActionForm
       action={createSession}
       submit="Buat sesi harian"
-      success="Sesi dibuat dengan status Menunggu. Lengkapi dokumen, nominatif, dokumen wajib, dan aspek kesiapan pada halaman sesi."
+      success="Sesi dibuat dengan status Menunggu. Lengkapi daftar WB yang ikut, dokumen wajib, dan pemeriksaan kesiapan di halaman sesi."
       fields={{ activity_id: { s: "kegiatan" }, jumlah_narapidana: { v: 0 }, ...kolomSesi }}
     >
       <Field label="Kegiatan" htmlFor="kegiatan">
@@ -189,9 +189,9 @@ export function FormImporWb({ kodeUpt }: { kodeUpt?: string }) {
   return (
     <ActionForm
       action={importInmates}
-      submit="Impor warga binaan"
+      submit="Masukkan banyak WB sekaligus"
       fields={{ teks: { s: "teks" }, ...(kodeUpt ? { kode_upt: { v: kodeUpt } } : {}) }}
-      success="Impor selesai."
+      success="Data WB berhasil dimasukkan."
     >
       <Field label="Data warga binaan" htmlFor="wb-teks" hint="Satu baris per orang: nomor registrasi, lalu nama (dipisah koma, titik koma, atau tab). Yang sudah terdaftar dilewati.">
         <Textarea id="wb-teks" name="teks" rows={6} required placeholder={"AI-123456, Nama Lengkap\nAI-123457, Nama Lain"} />

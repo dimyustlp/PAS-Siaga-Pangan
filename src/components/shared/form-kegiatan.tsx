@@ -193,7 +193,7 @@ export function FormSesiMudah({ kegiatan, pengawal, hariIni }: { kegiatan: OpsiK
     <ActionForm
       action={createSession}
       submit="Buat sesi harian"
-      success="Sesi dibuat dengan status Menunggu. Lengkapi dokumen, nominatif, dokumen wajib, dan aspek kesiapan pada halaman sesi."
+      success="Sesi dibuat dengan status Menunggu. Lengkapi daftar WB yang ikut, dokumen wajib, dan pemeriksaan kesiapan di halaman sesi."
       resetOnSuccess={false}
       build={() => ({
         activity_id: keg || undefined,
@@ -239,10 +239,10 @@ export function FormSesiMudah({ kegiatan, pengawal, hariIni }: { kegiatan: OpsiK
           </div>
         )}
       </Field>
-      <Field label="4. Hitung WB setiap" hint="Interval pemeriksaan berkala. Pilih cepat atau ketik 5 sampai 480 menit.">
+      <Field label="4. Hitung WB setiap" hint="Jarak waktu antar penghitungan WB di lokasi. Pilih salah satu atau ketik 5 sampai 480 menit.">
         <div className="flex flex-wrap items-center gap-2">
           {["30", "60", "120"].map((m) => <Pilihan key={m} aktif={interval === m} onClick={() => setInterval_(m)}>{m} menit</Pilihan>)}
-          <Input type="number" min={5} max={480} value={interval} onChange={(e) => setInterval_(e.target.value)} className="w-24" aria-label="Interval pemeriksaan (menit)" required />
+          <Input type="number" min={5} max={480} value={interval} onChange={(e) => setInterval_(e.target.value)} className="w-24" aria-label="Hitung WB setiap (menit)" required />
         </div>
       </Field>
       <label className="flex items-center gap-2 text-sm">
@@ -252,7 +252,7 @@ export function FormSesiMudah({ kegiatan, pengawal, hariIni }: { kegiatan: OpsiK
       <Lipat judul="Alat kerja dan petugas lain" hint="opsional">
         <Field label="Jumlah alat kerja" htmlFor="sm-alat"><Input id="sm-alat" type="number" min={0} value={r.alat} onChange={setRr("alat")} /></Field>
         <Field label="Rincian alat kerja" htmlFor="sm-rinci"><Input id="sm-rinci" value={r.rincian} onChange={setRr("rincian")} placeholder="Mis. 10 cangkul, 5 sabit" /></Field>
-        <Field label="Bimker penanggung jawab" htmlFor="sm-bimker"><Input id="sm-bimker" value={r.bimker} onChange={setRr("bimker")} /></Field>
+        <Field label="Pembimbing kerja (Bimker) penanggung jawab" htmlFor="sm-bimker"><Input id="sm-bimker" value={r.bimker} onChange={setRr("bimker")} /></Field>
         <Field label="Petugas blok" htmlFor="sm-blok"><Input id="sm-blok" value={r.blok} onChange={setRr("blok")} /></Field>
         <Field label="Petugas P2U" htmlFor="sm-p2u"><Input id="sm-p2u" value={r.p2u} onChange={setRr("p2u")} /></Field>
       </Lipat>

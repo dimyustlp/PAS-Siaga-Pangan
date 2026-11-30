@@ -83,7 +83,7 @@ export function AksiTindakLanjut({ f, peran }: { f: Tables<"follow_ups">; peran:
     );
   }
 
-  if (f.status === "Selesai") return <p className="text-xs text-muted-foreground">Menunggu verifikasi Kepala Pengamanan.</p>;
+  if (f.status === "Selesai") return <p className="text-xs text-muted-foreground">Menunggu dicek Kepala Pengamanan.</p>;
   return (
     <ActionForm
       action={progressFollowUp}

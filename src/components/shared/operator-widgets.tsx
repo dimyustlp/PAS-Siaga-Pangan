@@ -111,10 +111,10 @@ export function NominatifEditor({ sessionId, semua, terpilih, editable }: { sess
         ))}
       </ul>
       {editable && (
-        <Button type="button" onClick={simpan} disabled={pending}>{pending ? "Menyimpan…" : "Simpan daftar nominatif"}</Button>
+        <Button type="button" onClick={simpan} disabled={pending}>{pending ? "Menyimpan…" : "Simpan daftar WB yang ikut"}</Button>
       )}
       {galat && <Alert tone="bahaya">{galat}</Alert>}
-      {ok && !galat && <Alert tone="sukses">Daftar nominatif tersimpan. Jumlah WB pada rencana sesi ikut diperbarui.</Alert>}
+      {ok && !galat && <Alert tone="sukses">Daftar WB yang ikut tersimpan. Jumlah WB pada sesi ikut diperbarui.</Alert>}
     </div>
   );
 }

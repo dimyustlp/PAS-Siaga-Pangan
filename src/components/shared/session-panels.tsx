@@ -31,7 +31,7 @@ export function FasePill({ fase }: { fase: string | null }) {
 /** Tabel ringkasan semua sesi pada dasbor. Setiap baris menautkan ke detail sesi. */
 export function SesiTabel({ rows, now, tampilkanUpt }: { rows: Overview[]; now: Date; tampilkanUpt: boolean }) {
   if (rows.length === 0) {
-    return <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">Belum ada sesi pada cakupan ini.</p>;
+    return <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">Belum ada sesi di wilayah kerja Anda.</p>;
   }
   return (
     <div className="overflow-x-auto rounded-xl border border-border/70 bg-card shadow-soft">
@@ -106,8 +106,8 @@ export function PanelRekonsiliasi({ rek }: { rek: Rekonsiliasi | null }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Rekonsiliasi penutupan</CardTitle>
-        <CardDescription>Syarat menutup kegiatan: jumlah WB dan alat kembali sama, penggeledahan dilakukan, gangguan terverifikasi.</CardDescription>
+        <CardTitle>Pencocokan sebelum kegiatan ditutup</CardTitle>
+        <CardDescription>Syarat menutup kegiatan: jumlah WB dan alat yang kembali sama dengan yang keluar, penggeledahan sudah dilakukan, dan semua gangguan sudah dicek.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
         <dl className="grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
@@ -137,8 +137,8 @@ export function PanelKesiapan({ data }: { data: SesiLengkap }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Aspek kesiapan (A sampai F)</CardTitle>
-        <CardDescription>Enam aspek yang diperiksa sebelum Kepala Pengamanan memberi izin mulai. Aspek yang tidak berlaku ditandai sebagai tidak berlaku.</CardDescription>
+        <CardTitle>Pemeriksaan kesiapan (A sampai F)</CardTitle>
+        <CardDescription>Enam hal yang diperiksa sebelum Kepala Pengamanan memberi izin mulai. Hal yang tidak berlaku untuk kegiatan ini ditandai tidak berlaku.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-2">
         {INDIKATOR_KESIAPAN.map((i) => {
@@ -174,11 +174,11 @@ export function LiniMasa({ data, batas = 60 }: { data: SesiLengkap; batas?: numb
     <Card>
       <CardHeader>
         <CardTitle>Lini masa lapangan</CardTitle>
-        <CardDescription>Menurut jam kejadian sebenarnya. Entri “susulan” ditulis belakangan, mis. saat tanpa sinyal.</CardDescription>
+        <CardDescription>Diurutkan menurut jam kejadian sebenarnya. Tanda “susulan” berarti catatan diisi belakangan, misalnya karena tidak ada sinyal.</CardDescription>
       </CardHeader>
       <CardContent>
         {logs.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Belum ada entri dari lapangan.</p>
+          <p className="text-sm text-muted-foreground">Belum ada catatan dari lapangan.</p>
         ) : (
           <ol className="space-y-3">
             {logs.slice(0, batas).map((l) => (
@@ -292,7 +292,7 @@ export function DaftarGangguan({ data }: { data: SesiLengkap }) {
     <Card>
       <CardHeader>
         <CardTitle>Gangguan</CardTitle>
-        <CardDescription>Gangguan dari pengawal dan selisih hitungan otomatis. HIJAU baru bisa dipulihkan setelah semuanya terverifikasi.</CardDescription>
+        <CardDescription>Gangguan yang dilaporkan pengawal dan selisih hitungan yang terdeteksi otomatis. Status baru bisa kembali HIJAU setelah semuanya dicek Kepala Pengamanan.</CardDescription>
       </CardHeader>
       <CardContent>
         {data.gangguan.length === 0 ? (
@@ -329,7 +329,7 @@ export function KepalaSesi({ data }: { data: SesiLengkap }) {
         <div className="space-y-1">
           <p className="text-xs text-muted-foreground">Tanggal sesi</p>
           <p className="font-semibold">{fmtTanggal(sesi.tanggal_sesi)}</p>
-          <p className="text-xs text-muted-foreground">Interval pemeriksaan {sesi.interval_pemeriksaan} menit{sesi.pakai_gelang_monitor ? " · pakai gelang monitor" : ""}</p>
+          <p className="text-xs text-muted-foreground">WB dihitung setiap {sesi.interval_pemeriksaan} menit{sesi.pakai_gelang_monitor ? " · pakai gelang monitor" : ""}</p>
         </div>
         <div className="flex flex-wrap items-start gap-2">
           {o.status_keamanan && <StatusBadge status={o.status_keamanan} />}
@@ -340,7 +340,7 @@ export function KepalaSesi({ data }: { data: SesiLengkap }) {
           <p><span className="text-muted-foreground">Pengawal:</span> {petugas || "-"}</p>
           {(sesi.bimker_penanggung_jawab || sesi.petugas_blok || sesi.petugas_p2u) && (
             <p className="text-muted-foreground">
-              {sesi.bimker_penanggung_jawab && <>Bimker: {sesi.bimker_penanggung_jawab}. </>}
+              {sesi.bimker_penanggung_jawab && <>Pembimbing kerja: {sesi.bimker_penanggung_jawab}. </>}
               {sesi.petugas_blok && <>Petugas blok: {sesi.petugas_blok}. </>}
               {sesi.petugas_p2u && <>Petugas P2U: {sesi.petugas_p2u}.</>}
             </p>
