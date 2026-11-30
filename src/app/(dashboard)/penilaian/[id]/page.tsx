@@ -55,7 +55,7 @@ export default async function PenilaianDetailPage({ params }: { params: Promise<
       />
 
       <Card>
-        <CardHeader><CardTitle>Hasil perhitungan</CardTitle><CardDescription>Indikator berlaku = 19 dikurangi TB. Total skor = (jumlah skor 2 × 2) + jumlah skor 1. Skor maksimal = indikator berlaku × 2. Persentase = total skor ÷ skor maksimal × 100.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Hasil perhitungan</CardTitle><CardDescription>Indikator berlaku = 19 dikurangi indikator yang Tidak berlaku (TB). Total skor = (jumlah skor 2 × 2) + jumlah skor 1. Skor maksimal = indikator berlaku × 2. Persentase = total skor ÷ skor maksimal × 100.</CardDescription></CardHeader>
         <CardContent className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <Ukuran judul="Indikator berlaku" nilai={`${h.berlaku} dari ${h.jumlahIndikator}`} />
