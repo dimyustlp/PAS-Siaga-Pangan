@@ -49,7 +49,7 @@ export default async function LaporanPage({ params }: { params: Promise<{ sessio
             ["Batas area", kegiatan.batas_area ?? "-"],
             ["Rute dan titik komunikasi", `${kegiatan.rute ?? "-"} · ${kegiatan.titik_komunikasi ?? "-"}`],
             ["Pengawal", sesi.petugas_ids.map((i) => nama.get(i) ?? "Pengawal").join(", ")],
-            ["Bimker / petugas blok / petugas P2U", `${sesi.bimker_penanggung_jawab ?? "-"} / ${sesi.petugas_blok ?? "-"} / ${sesi.petugas_p2u ?? "-"}`],
+            ["Pembimbing kerja / petugas blok / petugas P2U", `${sesi.bimker_penanggung_jawab ?? "-"} / ${sesi.petugas_blok ?? "-"} / ${sesi.petugas_p2u ?? "-"}`],
             ["Rencana", `${sesi.jumlah_narapidana} WB, ${sesi.jumlah_alat_kerja} alat${sesi.rincian_alat ? ` (${sesi.rincian_alat})` : ""}; pemeriksaan tiap ${sesi.interval_pemeriksaan} menit; gelang monitor: ${sesi.pakai_gelang_monitor ? "dipakai" : "tidak"}`],
             ["Status akhir", `Kesiapan ${sesi.status_kesiapan}; keamanan ${sesi.status_keamanan}; ${sesi.ditutup_at ? `ditutup ${fmtWaktu(sesi.ditutup_at)}` : "belum ditutup"}`],
           ].map(([k, v]) => (
@@ -68,22 +68,22 @@ export default async function LaporanPage({ params }: { params: Promise<{ sessio
 
       {d.nominatif && (
         <>
-          <H>C. Daftar nominatif ({d.nominatif.length} WB)</H>
+          <H>C. Daftar WB yang ikut ({d.nominatif.length} orang)</H>
           <ol className="columns-2 gap-8">{d.nominatif.map((n) => <li key={n.inmate_id} className="break-inside-avoid">{n.nama} ({n.nomor_registrasi})</li>)}</ol>
         </>
       )}
 
-      <H>D. Rekonsiliasi</H>
+      <H>D. Pencocokan jumlah WB dan alat</H>
       {r ? (
         <p>
           WB keluar {r.wbpKeluar ?? "-"}, kembali {r.wbpKembali ?? "-"}; alat keluar {r.alatKeluar ?? "-"}, kembali {r.alatKembali ?? "-"}; penggeledahan{" "}
-          {r.penggeledahan === null ? "belum dicatat" : r.penggeledahan ? "dilakukan" : "belum dilakukan"}; gangguan belum terverifikasi {r.gangguanBelumDiverifikasi}.{" "}
+          {r.penggeledahan === null ? "belum dicatat" : r.penggeledahan ? "dilakukan" : "belum dilakukan"}; gangguan belum dicek {r.gangguanBelumDiverifikasi}.{" "}
           {r.siapTutup ? "Semua syarat penutupan terpenuhi." : `Catatan: ${r.alasan.join("; ")}.`}
         </p>
       ) : <p>-</p>}
 
       <H>E. Kronologi lapangan</H>
-      {kronologis.length === 0 ? <p>Tidak ada entri.</p> : (
+      {kronologis.length === 0 ? <p>Tidak ada catatan.</p> : (
         <table className="w-full">
           <tbody>
             {kronologis.map((l) => (
