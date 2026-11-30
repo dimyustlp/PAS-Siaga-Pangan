@@ -73,7 +73,7 @@ export function PanelPeran({ role, aktif, menungguSah, tanpaPengawal, tlTerlamba
         <Kotak judul="Menunggu pengesahan Anda" uraian="Kegiatan yang keempat tahapnya selesai dan laporannya belum disahkan." nada="kuning" aksi={<Link href="/laporan?status=menunggu" className="text-xs font-semibold text-primary hover:underline">Buka laporan</Link>}>
           <Daftar rows={menungguSah} kosong="Tidak ada laporan yang menunggu pengesahan." href={(r) => `/sesi/${r.session_id}`} />
         </Kotak>
-        <Kotak judul="Perlu perhatian pimpinan" uraian="Status merah atau kritis, pemeriksaan terlambat, atau gangguan belum diverifikasi.">
+        <Kotak judul="Perlu perhatian pimpinan" uraian="Status merah atau kritis, pemeriksaan berkala terlambat, atau gangguan yang belum dicek.">
           <Daftar rows={perlu} kosong="Semua kegiatan berjalan sesuai rencana." href={(r) => `/sesi/${r.session_id}`} tambahan={(r) => perhatianSesi(r, now)[0]?.teks ?? ""} />
         </Kotak>
       </div>
