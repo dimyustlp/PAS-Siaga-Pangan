@@ -49,14 +49,14 @@ export default function PedomanPage() {
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Dokumen yang harus tersedia (a sampai m)</CardTitle><CardDescription>Dicek pada halaman Kendali sesi. Dokumen f dan g hanya untuk kegiatan di luar perimeter pengamanan utama.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Dokumen yang harus tersedia (a sampai m)</CardTitle><CardDescription>Dicek pada halaman Kendali sesi. Dokumen f dan g hanya untuk kegiatan di luar area pengamanan utama.</CardDescription></CardHeader>
         <CardContent className="space-y-3">
-          {DOKUMEN_WAJIB.map((d) => <Lipat key={d.kode} judul={<>{d.kode}. {d.judul}{d.hanyaLuar ? " (khusus di luar perimeter)" : ""}</>}><p>{d.uraian}</p></Lipat>)}
+          {DOKUMEN_WAJIB.map((d) => <Lipat key={d.kode} judul={<>{d.kode}. {d.judul}{d.hanyaLuar ? " (khusus kegiatan di luar area pengamanan utama)" : ""}</>}><p>{d.uraian}</p></Lipat>)}
         </CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Instrumen status per variabel</CardTitle><CardDescription>Delapan variabel dinilai dengan tanda yang diamati dan tindakan minimum untuk setiap status.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Delapan hal yang diperiksa dan statusnya</CardTitle><CardDescription>Setiap hal diberi status Hijau, Kuning, Merah, atau Kritis berdasarkan tanda yang terlihat, beserta tindakan minimal untuk tiap status.</CardDescription></CardHeader>
         <CardContent className="space-y-3">
           {VARIABEL_STATUS.map((v) => (
             <details key={v.no} className="rounded-lg border border-border/70 p-3 text-sm">
