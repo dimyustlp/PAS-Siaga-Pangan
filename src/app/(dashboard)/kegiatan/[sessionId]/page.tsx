@@ -11,6 +11,7 @@ import { Alert, PageHeader, Pill } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { resubmitSession, setReadinessItem } from "@/lib/actions/sessions";
 import { getSessionFull } from "@/lib/data/session-full";
+import { ambilSaranNamaPengawal } from "@/lib/data/saran-pengawal";
 import { createClient } from "@/lib/supabase/server";
 import { INDIKATOR_KESIAPAN } from "@/lib/validations/planning";
 
@@ -25,6 +26,7 @@ export default async function PersiapanSesiPage({ params }: { params: Promise<{ 
   const { sesi } = data;
 
   const supabase = await createClient();
+  const saranNama = await ambilSaranNamaPengawal(supabase);
   const [pengawal, wb] = await Promise.all([
     supabase.from("profiles").select("id,full_name,nip").eq("role", "pengawal").eq("is_active", true).order("full_name"),
     supabase.from("master_inmates").select("id,nama,nomor_registrasi").eq("aktif", true).order("nama").limit(2000),
@@ -131,7 +133,7 @@ export default async function PersiapanSesiPage({ params }: { params: Promise<{ 
       {editable && (
         <Card>
           <CardHeader><CardTitle>Ubah isian sesi</CardTitle><CardDescription>Tanggal, pengawal, jarak waktu hitung WB, alat, dan petugas pendukung.</CardDescription></CardHeader>
-          <CardContent><FormSesiUbah sesi={sesi} pengawal={pengawal.data ?? []} /></CardContent>
+          <CardContent><FormSesiUbah sesi={sesi} pengawal={pengawal.data ?? []} saranNama={saranNama} /></CardContent>
         </Card>
       )}
 
