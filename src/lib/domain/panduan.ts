@@ -12,12 +12,12 @@ export type Panduan = {
 export const PANDUAN: Panduan[] = [
   {
     role: "operator",
-    ringkas: "Menyiapkan kegiatan ketahanan pangan di UPT sampai siap diputuskan, dan mengatur siapa yang bertugas. Dalam Pedoman, peran ini memasukkan data dari Bimker dan petugas lapangan.",
+    ringkas: "Menyiapkan kegiatan ketahanan pangan di UPT sampai siap diputuskan, dan mengatur siapa yang bertugas. Dalam Pedoman, peran ini memasukkan data dari pembimbing kerja (Bimker) dan petugas lapangan.",
     tugas: [
       "Menyusun rencana kegiatan dan melengkapi rinciannya.",
       "Membuat sesi harian, satu per satu sesuai jadwal.",
       "Menugaskan Pengawal pada tiap sesi.",
-      "Menyiapkan nominatif WB, dokumen, dan aspek kesiapan sebelum diputuskan Kepala Pengamanan.",
+      "Menyiapkan daftar WB yang ikut, dokumen, dan pemeriksaan kesiapan sebelum diputuskan Kepala Pengamanan.",
       "Membuat dan mengelola akun Ka.UPT, Kepala Pengamanan, dan Pengawal di UPT sendiri.",
     ],
     langkah: [
@@ -25,9 +25,9 @@ export const PANDUAN: Panduan[] = [
       { judul: "Lengkapi rincian", isi: "Isi tiga bagian: periode dan luas, nomor surat dan persetujuan, serta pengamanan di lokasi (titik komunikasi, batas area, rute, akses warga). Tiap bagian punya tombol simpan sendiri.", menu: { href: "/rencana", label: "Rencana kegiatan" } },
       { judul: "Tambah sesi harian", isi: "Di halaman rincian, buat sesi per tanggal. Tentukan jarak waktu hitung WB dan apakah memakai gelang monitor." },
       { judul: "Tugaskan Pengawal", isi: "Pada tabel sesi, tekan Tugaskan pengawal lalu pilih orangnya. Tugas langsung muncul di dasbor Pengawal; ia baru bisa bekerja setelah Kepala Pengamanan menyatakan siap." },
-      { judul: "Siapkan sesi", isi: "Buka sesi, lengkapi nominatif WB, dokumen surat perintah dan rencana pengamanan, serta aspek kesiapan A sampai F. Sesi yang lengkap masuk antrean keputusan Kepala Pengamanan." },
-      { judul: "Centang dokumen wajib a sampai m", isi: "Di halaman Kendali sesi, tandai dokumen yang sudah tersedia. Nominatif, rencana pengamanan, dan surat perintah terisi otomatis. Dokumen f dan g hanya untuk kegiatan di luar perimeter. Tanpa dokumen lengkap, Kepala Pengamanan belum bisa memutuskan Dapat Dimulai.", menu: { href: "/kegiatan", label: "Kegiatan" } },
-      { judul: "Catat lahan aktif dan kelompok kerja", isi: "Isi lahan aktif hari itu, kelompok kerja, pengawas, pengganti, dan jalur serah terima. Perubahan rencana dicatat bersama alasan dan pejabat yang menyetujui." },
+      { judul: "Siapkan sesi", isi: "Buka sesi, lengkapi daftar WB yang ikut, dokumen surat perintah dan rencana pengamanan, serta pemeriksaan kesiapan A sampai F. Sesi yang lengkap masuk antrean keputusan Kepala Pengamanan." },
+      { judul: "Centang dokumen wajib a sampai m", isi: "Di halaman Kendali sesi, tandai dokumen yang sudah tersedia. Daftar WB, rencana pengamanan, dan surat perintah tercentang otomatis. Dokumen f dan g hanya untuk kegiatan di luar area pengamanan utama. Tanpa dokumen lengkap, Kepala Pengamanan belum bisa memutuskan Dapat Dimulai.", menu: { href: "/kegiatan", label: "Kegiatan" } },
+      { judul: "Catat lahan yang dikerjakan dan kelompok kerja", isi: "Isi luas lahan yang dikerjakan hari itu, kelompok kerja, pengawas, pengganti, dan jalur serah terima. Perubahan rencana dicatat bersama alasan dan pejabat yang menyetujui." },
       { judul: "Catat data P2U dan pengawalan", isi: "Setelah sesi Dapat Dimulai, buka sesi lalu tekan Catat data P2U dan pengawalan. Catat nama petugas, lalu isi tahap 1 (keluar melalui P2U) dan tahap 4 (kembali ke UPT) dari catatan petugas P2U, lengkap dengan foto dan berkas wajib. Catatan Anda tercatat atas nama akun Operator dan tidak mengubah hasil hitung petugas." },
       { judul: "Cetak formulir lampiran", isi: "Sepuluh formulir pedoman tersedia di menu Formulir pada tiap sesi, lengkap dengan kop UPT dan siap dicetak." },
       { judul: "Atur kop surat", isi: "Isi kop surat UPT agar dokumen persuratan memakai identitas UPT. Isinya bisa diubah sesuai kondisi di lapangan.", menu: { href: "/kop-surat", label: "Kop surat UPT" } },
@@ -44,12 +44,12 @@ export const PANDUAN: Panduan[] = [
       "Menindaklanjuti gangguan, alarm gelang, dan tindak lanjut yang terlambat.",
     ],
     langkah: [
-      { judul: "Buka antrean keputusan", isi: "Sesi yang sudah disiapkan Operator muncul di sini. Periksa nominatif, dokumen, dan indikator kesiapan.", menu: { href: "/keputusan", label: "Keputusan" } },
+      { judul: "Buka antrean keputusan", isi: "Sesi yang sudah disiapkan Operator muncul di sini. Periksa daftar WB, dokumen, dan pemeriksaan kesiapan.", menu: { href: "/keputusan", label: "Keputusan" } },
       { judul: "Beri keputusan", isi: "Pilih Dapat Dimulai, Perbaiki Dulu, atau Ditunda. Dapat Dimulai butuh dokumen a sampai m lengkap. Ditunda wajib memuat alasan dan syarat pengajuan ulang." },
-      { judul: "Isi status per variabel", isi: "Di Kendali sesi, catat status Hijau, Kuning, Merah, atau Kritis untuk tiap dari delapan variabel, dengan temuan dan bukti. Status keseluruhan mengikuti temuan terberat. Penurunan status hanya setelah ada bukti pemulihan." },
-      { judul: "Verifikasi entri lapangan", isi: "Entri yang terlambat atau susulan ditandai. Verifikasi sebelum dianggap data mutakhir." },
+      { judul: "Isi pemeriksaan pengamanan", isi: "Di Kendali sesi, beri status Hijau, Kuning, Merah, atau Kritis untuk masing-masing dari delapan hal yang diperiksa, lengkap dengan temuan dan buktinya. Status sesi mengikuti temuan paling berat. Status baru boleh diturunkan setelah ada bukti keadaan sudah pulih." },
+      { judul: "Cek catatan lapangan", isi: "Catatan yang terlambat atau diisi belakangan diberi tanda. Cek dulu sebelum dianggap keadaan terbaru." },
       { judul: "Pantau saat kegiatan berjalan", isi: "Dasbor menampilkan warna status Hijau, Kuning, Merah, dan Kritis. Perhatikan kegiatan yang tidak mengirim data atau terlambat memeriksa.", menu: { href: "/", label: "Dasbor" } },
-      { judul: "Tindak lanjuti temuan", isi: "Buat dan pantau tindak lanjut sampai selesai dan diverifikasi.", menu: { href: "/tindak-lanjut", label: "Tindak lanjut" } },
+      { judul: "Tindak lanjuti temuan", isi: "Buat tindak lanjut, tentukan penanggung jawab dan batas waktunya, lalu cek hasilnya setelah dinyatakan selesai.", menu: { href: "/tindak-lanjut", label: "Tindak lanjut" } },
       { judul: "Baca laporan", isi: "Laporan yang tahapnya sudah lengkap bisa dibaca dan diunduh. Pengesahan dilakukan Ka.UPT.", menu: { href: "/laporan", label: "Laporan kegiatan" } },
       { judul: "Isi penilaian pelaksanaan", isi: "Buat penilaian untuk kegiatan yang selesai. Sembilan belas indikator terisi saran otomatis dari data aplikasi; koreksi skornya, lampirkan bukti, lalu kunci.", menu: { href: "/penilaian", label: "Penilaian" } },
     ],
@@ -85,7 +85,7 @@ export const PANDUAN: Panduan[] = [
       { judul: "Catat nama petugas", isi: "Tulis nama petugas yang bertugas hari itu. NIP dan seksi boleh dikosongkan. Tambah nama lain bila bertugas berdua atau lebih." },
       { judul: "Kerjakan empat tahap", isi: "Urutannya: keluar melalui P2U, menuju lokasi, pelaksanaan kegiatan, lalu kembali ke UPT. Unggah foto dan berkas wajib tiap tahap, pilih petugas yang mengisi, lalu selesaikan tahap." },
       { judul: "Catatan cepat", isi: "Dipakai untuk mencatat kejadian di luar tahap, termasuk keadaan darurat. Tab ini tidak terkunci." },
-      { judul: "Isi Kendali sesi", isi: "Catat status variabel, penyerahan dan pengembalian alat, pihak luar yang masuk, serta pengembalian WB bertahap. Selisih alat wajib ditindaklanjuti sebelum kegiatan ditutup." },
+      { judul: "Isi Kendali sesi", isi: "Catat pemeriksaan pengamanan, penyerahan dan pengembalian alat, pihak luar yang masuk, serta pengembalian WB bertahap. Selisih alat wajib ditindaklanjuti sebelum kegiatan ditutup." },
       { judul: "Baca alur kerja", isi: "Ringkasan alur dari penugasan sampai laporan ada di menu Alur kerja.", menu: { href: "/lapangan/alur", label: "Alur kerja" } },
     ],
     catatan: ["Waktu tahap dan lampiran dicatat otomatis oleh sistem dan tidak bisa diubah dari HP.", "Gangguan: lakukan tindakan awal dan lapor lewat jalur komando lebih dulu, tanpa menunggu pencatatan di dashboard.", "Dashboard tidak menggantikan pengawasan langsung dan pemeriksaan fisik di P2U."],
@@ -98,6 +98,7 @@ export const PANDUAN: Panduan[] = [
       { judul: "Dasbor wilayah", isi: "Lihat rekap per UPT, lalu buka UPT yang perlu perhatian.", menu: { href: "/", label: "Dasbor" } },
       { judul: "Kelola akun UPT", isi: "Buat atau nonaktifkan akun Ka.UPT, Kepala Pengamanan, Operator, dan Pengawal.", menu: { href: "/akun", label: "Akun UPT" } },
       { judul: "Baca penilaian pelaksanaan", isi: "Lihat skor, persentase, dan kategori penilaian tiap UPT. Kategori tidak menggantikan status operasional.", menu: { href: "/penilaian", label: "Penilaian" } },
+      { judul: "Lihat WB yang ikut kegiatan", isi: "Buka Rencana kegiatan, klik kode kegiatan, lalu tekan Lihat … WB pada tabel sesi. Nama dan nomor registrasi WB tampil untuk dibaca saja.", menu: { href: "/rencana", label: "Rencana kegiatan" } },
     ],
   },
   {
@@ -107,6 +108,8 @@ export const PANDUAN: Panduan[] = [
     langkah: [
       { judul: "Dasbor nasional", isi: "Rekap per Kanwil; buka Kanwil lalu UPT untuk rincian.", menu: { href: "/", label: "Dasbor" } },
       { judul: "Kelola akun", isi: "Buat atau nonaktifkan akun Kanwil dan UPT.", menu: { href: "/akun", label: "Akun" } },
+      { judul: "Lihat WB yang ikut kegiatan", isi: "Buka Rencana kegiatan, klik kode kegiatan, lalu tekan Lihat … WB pada tabel sesi. Nama dan nomor registrasi WB tampil untuk dibaca saja.", menu: { href: "/rencana", label: "Rencana kegiatan" } },
+      { judul: "Baca evaluasi uji coba", isi: "Halaman Evaluasi menampilkan capaian indikator E1 sampai E8 yang dihitung otomatis dari data dasbor. Kegiatan berlabel Latihan tidak dihitung.", menu: { href: "/evaluasi", label: "Evaluasi" } },
     ],
   },
   {
@@ -115,7 +118,7 @@ export const PANDUAN: Panduan[] = [
     tugas: ["Mengelola semua akun.", "Memelihara data induk dan pengaturan aplikasi.", "Memeriksa jejak audit."],
     langkah: [
       { judul: "Akun", isi: "Buat, ubah, nonaktifkan, atau hapus akun.", menu: { href: "/akun", label: "Akun" } },
-      { judul: "Pengaturan", isi: "Atur penyimpanan berkas, notifikasi, dan data induk.", menu: { href: "/admin", label: "Admin" } },
+      { judul: "Pengaturan", isi: "Atur penyimpanan berkas (Google Drive), notifikasi Telegram, mode latihan, dan penerima alarm gelang lewat menu di bagian Lainnya.", menu: { href: "/admin/notifikasi", label: "Notifikasi Telegram & latihan" } },
     ],
   },
 ];

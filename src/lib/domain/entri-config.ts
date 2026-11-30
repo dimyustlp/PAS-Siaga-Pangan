@@ -54,7 +54,7 @@ export const JENIS_ENTRI: JenisDef[] = [
   {
     jenis: "Pemeriksaan berkala",
     judul: "Pemeriksaan berkala",
-    ringkas: "Hitung WB sesuai interval.",
+    ringkas: "Hitung WB sesuai jadwal pemeriksaan berkala.",
     fields: [
       { name: "jumlah_wbp", label: "Jumlah WB (hasil hitung)", tipe: "angka", wajib: true },
       { name: "jumlah_alat", label: "Jumlah alat kerja", tipe: "angka" },

@@ -20,7 +20,7 @@ export const ALUR_KERJA: TahapAlur[] = [
     pelaku: ["Bimker", "Operator"],
     peran: ["operator"],
     isi: [
-      "Bimker menyiapkan dan mengajukan jenis pekerjaan, lokasi, luas lahan aktif, jadwal, daftar peserta, kelompok kerja, alat, dan mitra bila ada.",
+      "Pembimbing kerja (Bimker) menyiapkan dan mengajukan jenis pekerjaan, lokasi, luas lahan yang dikerjakan, jadwal, daftar peserta, kelompok kerja, alat, dan mitra bila ada.",
       "Operator mencatat rencana dan dokumen pendukungnya di dashboard, lalu membuat sesi harian dan menugaskan Pengawal.",
     ],
     tautan: { href: "/kegiatan", label: "Buka Kegiatan" },
@@ -41,7 +41,7 @@ export const ALUR_KERJA: TahapAlur[] = [
     judul: "Penerimaan dan pemeriksaan rencana",
     pelaku: ["Kepala Pengamanan"],
     peran: ["kepala_pengamanan"],
-    isi: ["Kepala Pengamanan menelaah lokasi, luas lahan aktif, jumlah dan sebaran peserta, kelompok kerja, jadwal, alat, dan akses pihak luar sebagai bahan rencana pengamanan."],
+    isi: ["Kepala Pengamanan menelaah lokasi, luas lahan yang dikerjakan, jumlah dan sebaran peserta, kelompok kerja, jadwal, alat, dan akses pihak luar sebagai bahan rencana pengamanan."],
     tautan: { href: "/rencana", label: "Buka Rencana kegiatan" },
   },
   {
@@ -84,7 +84,7 @@ export const ALUR_KERJA: TahapAlur[] = [
     peran: ["pengawal", "kepala_pengamanan"],
     isi: [
       "Pengawal mengerjakan tahap 2 dan 3: hitung saat tiba, awasi kelompok dan batas area, catat alat dan pihak luar, dan periksa berkala. Kejadian dicatat lewat Catatan cepat, tetap bisa tanpa sinyal.",
-      "Gangguan: tindakan awal dan lapor lewat jalur komando lebih dulu, pencatatan menyusul. Kepala Pengamanan mengisi status per variabel dan memverifikasi gangguan.",
+      "Gangguan: tindakan awal dan lapor lewat jalur komando lebih dulu, pencatatan menyusul. Kepala Pengamanan mengisi pemeriksaan pengamanan (8 hal) dan mengecek gangguan.",
     ],
     tautan: { href: "/lapangan", label: "Buka tugas lapangan" },
   },
