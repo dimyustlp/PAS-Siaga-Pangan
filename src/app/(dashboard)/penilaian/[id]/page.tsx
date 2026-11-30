@@ -60,7 +60,7 @@ export default async function PenilaianDetailPage({ params }: { params: Promise<
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <Ukuran judul="Indikator berlaku" nilai={`${h.berlaku} dari ${h.jumlahIndikator}`} />
             <Ukuran judul="Skor 2 / 1 / 0" nilai={`${h.skor2} / ${h.skor1} / ${h.skor0}`} />
-            <Ukuran judul="TB" nilai={String(h.jumlahTB)} />
+            <Ukuran judul="Tidak berlaku (TB)" nilai={String(h.jumlahTB)} />
             <Ukuran judul="Total skor" nilai={`${h.totalSkor} dari ${h.skorMaksimal}`} />
             <Ukuran judul="Persentase" nilai={h.persentase === null ? "-" : `${h.persentase.toFixed(1)}%`} />
             <div className="rounded-lg border border-border/70 bg-white/70 p-3"><p className="text-xs text-muted-foreground">Kategori</p><p className="mt-1">{h.kategori ? <Pill tone={TONE[h.kategori]}>{h.kategori}</Pill> : "-"}</p></div>
@@ -110,7 +110,7 @@ export default async function PenilaianDetailPage({ params }: { params: Promise<
                       <Select id={`n${ind.no}`} name="nilai" defaultValue={nilai}><option value="">Belum dinilai</option><option value="2">2 · Terpenuhi dan terbukti</option><option value="1">1 · Terpenuhi sebagian</option><option value="0">0 · Tidak terpenuhi atau tidak terbukti</option>{ind.tb && <option value="TB">TB · Tidak berlaku</option>}</Select>
                     </Field>
                     <Field label="Bukti dan kekurangan" htmlFor={`b${ind.no}`} className="sm:col-span-2"><Input id={`b${ind.no}`} name="bukti" defaultValue={s(r?.bukti)} /></Field>
-                    {ind.tb && <Field label="Alasan bila TB" htmlFor={`t${ind.no}`}><Input id={`t${ind.no}`} name="alasan_tb" defaultValue={s(r?.alasan_tb)} /></Field>}
+                    {ind.tb && <Field label="Alasan bila Tidak berlaku (TB)" htmlFor={`t${ind.no}`}><Input id={`t${ind.no}`} name="alasan_tb" defaultValue={s(r?.alasan_tb)} /></Field>}
                   </ActionForm>
                 ) : (
                   <p className="text-sm">{s(r?.bukti) ? <>Bukti: {s(r?.bukti)}</> : <span className="text-muted-foreground">Tanpa catatan bukti.</span>}{!!r?.tb && s(r?.alasan_tb) && <> · Alasan TB: {s(r?.alasan_tb)}</>}</p>
