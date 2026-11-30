@@ -19,7 +19,7 @@ export default async function TindakLanjutPage() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-6">
-      <PageHeader title="Tindak lanjut" description="Semua tindak lanjut yang belum terverifikasi, diurutkan menurut tenggat." actions={<RealtimeRefresh tabel={["follow_ups"]} />} />
+      <PageHeader title="Tindak lanjut" description="Semua tindak lanjut yang belum dicek, diurutkan dari batas waktu terdekat." actions={<RealtimeRefresh tabel={["follow_ups"]} />} />
       {error && <Alert tone="bahaya">Data belum bisa dibaca. Muat ulang halaman.</Alert>}
       {daftar.length === 0 && !error && <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">Tidak ada tindak lanjut yang terbuka.</p>}
       <ul className="space-y-4">
