@@ -108,7 +108,7 @@ export default async function DaftarLaporanPage({ searchParams }: { searchParams
             ))}
           </tbody>
         </TabelCari>
-        {baris.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">Belum ada laporan pada cakupan ini.</p>}
+        {baris.length === 0 && <p className="p-8 text-center text-sm text-muted-foreground">Belum ada laporan di wilayah ini.</p>}
       </div>
     </div>
   );
