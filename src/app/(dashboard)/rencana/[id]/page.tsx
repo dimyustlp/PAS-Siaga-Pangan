@@ -10,6 +10,7 @@ import { fmtTanggal, hariIniWib } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { RincianEditor } from "@/components/rencana/rincian-editor";
+import { ambilSaranNamaPengawal } from "@/lib/data/saran-pengawal";
 import { PenugasanSesi } from "@/components/rencana/penugasan-sesi";
 import { FormSesiMudah } from "@/components/shared/form-kegiatan";
 import { labelJenis } from "@/lib/domain/jenis-kegiatan";
@@ -34,7 +35,7 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
   const [{ data: r }, { data: a }, { data: sesi }, { data: ov }, { data: pengawal }] = await Promise.all([
     supabase.from("v_rencana_kegiatan").select("*").eq("activity_id", id).maybeSingle(),
     supabase.from("activities").select("batas_area,rute,titik_komunikasi,akses_warga,komoditas,tahap_pekerjaan,mitra,pendamping_teknis,jam_kegiatan,jam_kembali").eq("id", id).maybeSingle(),
-    supabase.from("daily_sessions").select("id,tanggal_sesi,jumlah_narapidana,status_kesiapan,petugas_ids,dokumen_surat_perintah,dokumen_rencana_pengamanan").eq("activity_id", id).order("tanggal_sesi", { ascending: false }),
+    supabase.from("daily_sessions").select("id,tanggal_sesi,jumlah_narapidana,status_kesiapan,petugas_ids,petugas_nama,dokumen_surat_perintah,dokumen_rencana_pengamanan").eq("activity_id", id).order("tanggal_sesi", { ascending: false }),
     supabase.from("v_session_overview").select("session_id,fase,status_keamanan").eq("activity_id", id),
     user.role === "operator" ? supabase.from("profiles").select("id,full_name,nip").eq("role", "pengawal").eq("is_active", true).order("full_name") : Promise.resolve({ data: [] as { id: string; full_name: string; nip: string | null }[] }),
   ]);
@@ -57,6 +58,7 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
   const jam = a?.jam_kegiatan ? `${a.jam_kegiatan}${a.jam_kembali ? ` s.d. ${a.jam_kembali}` : ""} WIB` : null;
   const bisaUbah = user.role === "operator" && !!user.kodeUpt && user.kodeUpt === r.kode_upt;
   const daftarPengawal = pengawal ?? [];
+  const saranNama = user.role === "operator" ? await ambilSaranNamaPengawal(supabase) : [];
   const fase = new Map((ov ?? []).map((o) => [o.session_id, o]));
   const st = statusRencana(r.tanggal_mulai ?? hariIniWib(), r.rencana_berakhir, hariIniWib());
 
@@ -138,9 +140,9 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
                     </td>
                     <td className="px-3 py-3">
                       {bisaUbah ? (
-                        <PenugasanSesi sessionId={s.id} awal={s.petugas_ids ?? []} pengawal={daftarPengawal} />
+                        <PenugasanSesi sessionId={s.id} awal={s.petugas_ids ?? []} awalNama={s.petugas_nama ?? []} pengawal={daftarPengawal} saranNama={saranNama} />
                       ) : (
-                        <span className="text-sm">{(s.petugas_ids ?? []).length === 0 ? "Belum ditugaskan" : (s.petugas_ids ?? []).map((pid) => namaPetugas.get(pid) ?? "Pengawal").join(", ")}</span>
+                        <span className="text-sm">{(s.petugas_ids ?? []).length + (s.petugas_nama ?? []).length === 0 ? "Belum ditugaskan" : [...(s.petugas_ids ?? []).map((pid) => namaPetugas.get(pid) ?? "Pengawal"), ...(s.petugas_nama ?? [])].join(", ")}</span>
                       )}
                     </td>
                     <td className="px-3 py-3">
@@ -162,7 +164,7 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
         <Card>
           <CardHeader><CardTitle>Tambah sesi harian</CardTitle><CardDescription>Satu sesi per tanggal. Tambahkan satu per satu sesuai jadwal; pengawal bisa dipilih sekarang atau nanti lewat tabel di atas.</CardDescription></CardHeader>
           <CardContent>
-            <FormSesiMudah kegiatan={[{ id, label: `${r.kode_kegiatan} · ${labelJenis(r.jenis_kegiatan, r.detail_kegiatan)} · ${r.lokasi_nama ?? "-"}`, mulai: r.tanggal_mulai ?? hariIniWib(), berakhir: r.rencana_berakhir ?? null }]} pengawal={daftarPengawal} hariIni={hariIniWib()} />
+            <FormSesiMudah kegiatan={[{ id, label: `${r.kode_kegiatan} · ${labelJenis(r.jenis_kegiatan, r.detail_kegiatan)} · ${r.lokasi_nama ?? "-"}`, mulai: r.tanggal_mulai ?? hariIniWib(), berakhir: r.rencana_berakhir ?? null }]} pengawal={daftarPengawal} hariIni={hariIniWib()} saranNama={saranNama} />
           </CardContent>
         </Card>
       )}
