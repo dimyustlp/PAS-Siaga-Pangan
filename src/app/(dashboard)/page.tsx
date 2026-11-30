@@ -244,7 +244,7 @@ export default async function DasborPage({ searchParams }: { searchParams: Promi
           {kanwilQ && <input type="hidden" name="kanwil" value={kanwilQ} />}
           <label htmlFor="upt" className="text-sm font-medium">UPT</label>
           <Select id="upt" name="upt" defaultValue={upt ?? ""} className="w-full sm:w-80">
-            <option value="">Semua UPT pada cakupan</option>
+            <option value="">Semua UPT di wilayah Anda</option>
             {daftarUpt.map((u) => <option key={u.id} value={u.kode}>{u.nama}</option>)}
           </Select>
           <Button type="submit" variant="outline" size="sm">Terapkan</Button>
