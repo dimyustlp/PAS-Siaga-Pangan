@@ -4,11 +4,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, Field, PageHeader, Pill, Select } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
-  aturPengaturan, hapusGrupTelegram, kirimRekapSekarang, simpanGrupTelegram, simpanTokenTelegram, tesGrupTelegram, ubahAktifGrup,
+  aturAlamatSitus, aturPengaturan, hapusGrupTelegram, kirimRekapSekarang, simpanGrupTelegram, simpanTokenTelegram, tesGrupTelegram, ubahAktifGrup,
 } from "@/lib/actions/telegram";
 import { fmtTanggal, fmtWaktu } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { TabelCari } from "@/components/ui/tabel-cari";
+import { longgar } from "@/lib/supabase/longgar";
 
 export const metadata = { title: "Notifikasi dan mode latihan" };
 export const dynamic = "force-dynamic";
@@ -25,6 +26,8 @@ export default async function NotifikasiPage() {
     supabase.from("master_kanwil").select("id,nama").order("urutan", { nullsFirst: false }),
     supabase.from("master_upt").select("kode,nama").order("nama").limit(1000),
   ]);
+  const alamat = await longgar(supabase).from("pengaturan_aplikasi").select("app_url").maybeSingle();
+  const alamatSitus = ((alamat.data ?? null) as { app_url?: string } | null)?.app_url ?? "https://pas-siaga-pangan.vercel.app";
   const status = (st.data ?? null) as Status | null;
   const latihan = set.data?.mode_latihan ?? false;
   const aktif = set.data?.telegram_aktif ?? false;
@@ -49,6 +52,13 @@ export default async function NotifikasiPage() {
               <label className="flex items-start gap-2 text-sm"><input type="checkbox" name="telegram" defaultChecked={aktif} className="mt-0.5 h-4 w-4" /><span><b>Kirim notifikasi Telegram</b><br /><span className="text-muted-foreground">Butuh token bot dan minimal satu grup aktif.</span></span></label>
               <Field label="Jam rekap harian (WIB)" htmlFor="jam"><Input id="jam" name="jam" type="number" min={0} max={23} required defaultValue={jam} className="w-28" /></Field>
             </ActionForm>
+            <div className="mt-6 border-t border-border/60 pt-4">
+              <ActionForm action={aturAlamatSitus} submit="Simpan alamat website" success="Alamat website tersimpan. Tombol di pesan Telegram berikutnya memakai alamat ini." resetOnSuccess={false} fields={{ url: { s: "url" } }}>
+                <Field label="Alamat website untuk tombol Telegram" htmlFor="url" hint="Ganti setelah domain baru benar-benar bisa dibuka, mis. https://pas-siagapangan.id">
+                  <Input id="url" name="url" type="url" required defaultValue={alamatSitus} placeholder="https://pas-siagapangan.id" />
+                </Field>
+              </ActionForm>
+            </div>
           </CardContent>
         </Card>
 
