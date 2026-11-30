@@ -86,7 +86,7 @@ export default async function KeputusanSesiPage({ params }: { params: Promise<{ 
                   {g.tindakan_awal && <p className="text-xs text-muted-foreground">{g.tindakan_awal}</p>}
                   {!g.status_penyelesaian && (
                     <ActionForm action={verifyIncident} submit="Verifikasi pemulihan" fields={{ session_id: { v: sessionId }, incident_id: { v: g.id }, catatan: { s: "catatan" } }} className="flex flex-wrap items-end gap-2 space-y-0">
-                      <Field label="Catatan verifikasi" htmlFor={`g-${g.id}`} className="min-w-0 flex-1 basis-64"><Input id={`g-${g.id}`} name="catatan" required placeholder="Mis. situasi kondusif, WB lengkap" /></Field>
+                      <Field label="Catatan hasil pengecekan" htmlFor={`g-${g.id}`} className="min-w-0 flex-1 basis-64"><Input id={`g-${g.id}`} name="catatan" required placeholder="Mis. situasi kondusif, WB lengkap" /></Field>
                     </ActionForm>
                   )}
                 </div>
