@@ -3,8 +3,10 @@
 import "maplibre-gl/dist/maplibre-gl.css";
 import * as React from "react";
 import Link from "next/link";
-import maplibregl, { type GeoJSONSource, type LngLatBoundsLike, type StyleSpecification } from "maplibre-gl";
-import { Bell, Crosshair, ExternalLink, Globe2, Layers, Minus, Plus, Search, X } from "lucide-react";
+import maplibregl, { type GeoJSONSource, type LngLatBoundsLike } from "maplibre-gl";
+import { Bell, Crosshair, ExternalLink, Globe2, Layers, LocateFixed, Maximize2, Minimize2, Minus, Navigation, Plus, Search, X } from "lucide-react";
+import { GAYA_CADANGAN, LABEL_PETA, gayaUntuk, type JenisPeta } from "@/components/peta/gaya-peta";
+import { jarakMeter, tautanGoogleMaps, tulisJarak, tulisTitik } from "@/lib/geo";
 import { LABEL_KONDISI, URUTAN_KONDISI, type Kondisi, type Letak, type Penanda, type UptPeta } from "@/lib/domain/peta";
 import { cn } from "@/lib/utils";
 import { Select } from "@/components/ui/select-cari";
@@ -33,19 +35,8 @@ const INDONESIA: LngLatBoundsLike = [
 ];
 const BINGKAI_AWAL = { top: 28, bottom: 28, left: 28, right: 60 };
 
-const GAYA_TERANG = "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json";
-const GAYA_CADANGAN: StyleSpecification = {
-  version: 8,
-  sources: {
-    dasar: {
-      type: "raster",
-      tiles: ["a", "b", "c", "d"].map((s) => `https://${s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}@2x.png`),
-      tileSize: 256,
-      attribution: "© OpenStreetMap · © CARTO",
-    },
-  },
-  layers: [{ id: "dasar", type: "raster", source: "dasar" }],
-};
+/** Huruf label yang tersedia di semua gaya peta dasar. */
+const HURUF = ["Montserrat Medium"];
 
 /** Bentuk penanda untuk legenda dan daftar (SVG kecil). */
 export function Bentuk({ letak, kondisi, ukuran = 14 }: { letak: Letak; kondisi: Kondisi; ukuran?: number }) {
@@ -80,12 +71,14 @@ function batasDari(titik: { lat: number; lng: number }[]): LngLatBoundsLike | nu
   ];
 }
 
-function elemenPenanda(p: Penanda, onPilih: (p: Penanda) => void): HTMLButtonElement {
+function elemenPenanda(p: Penanda, perkiraan: boolean, onPilih: (p: Penanda) => void): HTMLButtonElement {
   const el = document.createElement("button");
   el.type = "button";
   el.className = "peta-penanda";
   el.dataset.bentuk = p.letak === "Dalam UPT" ? "lingkaran" : "ketupat";
   el.dataset.kondisi = p.kondisi;
+  // Titik yang menumpang titik UPT perkiraan ditandai garis putus-putus.
+  if (!p.titikSendiri && perkiraan) el.dataset.perkiraan = "1";
   el.style.setProperty("--warna", WARNA_KONDISI[p.kondisi]);
   el.setAttribute("aria-label", `${p.kegiatan.length} kegiatan ${p.letak.toLowerCase()}, kondisi ${LABEL_KONDISI[p.kondisi]}`);
   const inti = document.createElement("span");
@@ -118,6 +111,14 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
   const [tampilSemuaUpt, setTampilSemuaUpt] = React.useState(true);
   const [pilihUpt, setPilihUpt] = React.useState<string | null>(fokus.kodeUpt ?? null);
   const [legenda, setLegenda] = React.useState(true);
+  const [jenis, setJenis] = React.useState<JenisPeta>("jalan");
+  const [versiGaya, setVersiGaya] = React.useState(0);
+  const kursor = React.useRef<HTMLParagraphElement>(null);
+  const [salin, setSalin] = React.useState<string | null>(null);
+  const [layarPenuh, setLayarPenuh] = React.useState(false);
+  const [gps, setGps] = React.useState<string | null>(null);
+  const bagianPeta = React.useRef<HTMLElement>(null);
+  const penandaSaya = React.useRef<maplibregl.Marker | null>(null);
   React.useEffect(() => {
     if (window.matchMedia("(max-width: 639px)").matches) setLegenda(false);
   }, []);
@@ -162,7 +163,8 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
     if (!wadah.current || peta.current) return;
     const m = new maplibregl.Map({
       container: wadah.current,
-      style: GAYA_TERANG,
+      style: gayaUntuk("jalan"),
+      maxZoom: 19,
       bounds: INDONESIA,
       fitBoundsOptions: { padding: BINGKAI_AWAL },
       minZoom: 1.8,
@@ -196,55 +198,89 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
         m.setStyle(GAYA_CADANGAN);
       }
     });
+    // Lapisan data dipasang ulang setiap kali peta dasar diganti (setStyle menghapus semua lapisan).
     m.on("style.load", () => {
       dasarSiap = true;
       if (!m.getSource("upt")) {
         m.addSource("upt", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         m.addSource("garis", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
+        m.addSource("lokasi", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
         m.addLayer({
           id: "garis-luar",
           type: "line",
           source: "garis",
-          paint: { "line-color": "hsl(153, 43%, 22%)", "line-opacity": 0.55, "line-width": 1.4, "line-dasharray": [2, 2] },
+          paint: { "line-color": "#ffffff", "line-opacity": 0.9, "line-width": 3.2 },
+        });
+        m.addLayer({
+          id: "garis-luar-isi",
+          type: "line",
+          source: "garis",
+          paint: { "line-color": "hsl(153, 43%, 24%)", "line-width": 1.6, "line-dasharray": [2, 1.5] },
         });
         m.addLayer({
           id: "upt-titik",
           type: "circle",
           source: "upt",
           paint: {
-            "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 1.8, 6, 2.8, 10, 4.5],
-            "circle-color": "hsl(153, 40%, 32%)",
-            "circle-opacity": 0.7,
+            "circle-radius": ["interpolate", ["linear"], ["zoom"], 3, 2, 6, 3, 10, 5, 15, 7],
+            "circle-color": ["case", ["get", "perkiraan"], "hsl(35, 70%, 46%)", "hsl(153, 45%, 30%)"],
+            "circle-opacity": ["case", ["get", "perkiraan"], 0.55, 0.85],
             "circle-stroke-color": "#ffffff",
-            "circle-stroke-width": 0.8,
+            "circle-stroke-width": ["case", ["get", "perkiraan"], 0.6, 1.2],
           },
         });
-        if (m.getStyle().glyphs) {
-          m.addLayer({
-            id: "upt-nama",
-            type: "symbol",
-            source: "upt",
-            minzoom: 8.5,
-            layout: { "text-field": ["get", "nama"], "text-size": 11, "text-offset": [0, 1.1], "text-anchor": "top", "text-max-width": 10 },
-            paint: { "text-color": "hsl(153, 43%, 14%)", "text-halo-color": "#ffffff", "text-halo-width": 1.4 },
-          });
-        }
-        const sembul = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "peta-sembul" });
-        m.on("mouseenter", "upt-titik", (e) => {
-          m.getCanvas().style.cursor = "pointer";
-          const f = e.features?.[0];
-          if (f && f.geometry.type === "Point") sembul.setLngLat(f.geometry.coordinates as [number, number]).setText(String(f.properties?.nama ?? "")).addTo(m);
+        m.addLayer({
+          id: "upt-nama",
+          type: "symbol",
+          source: "upt",
+          minzoom: 8,
+          layout: { "text-field": ["get", "nama"], "text-font": HURUF, "text-size": ["interpolate", ["linear"], ["zoom"], 8, 10, 14, 13], "text-offset": [0, 1.1], "text-anchor": "top", "text-max-width": 11, "text-optional": true },
+          paint: { "text-color": "hsl(153, 43%, 14%)", "text-halo-color": "#ffffff", "text-halo-width": 1.6 },
         });
-        m.on("mouseleave", "upt-titik", () => {
-          m.getCanvas().style.cursor = "";
-          sembul.remove();
-        });
-        m.on("click", "upt-titik", (e) => {
-          const kode = e.features?.[0]?.properties?.kode;
-          if (kode) setPilihUpt(String(kode));
+        m.addLayer({
+          id: "lokasi-nama",
+          type: "symbol",
+          source: "lokasi",
+          minzoom: 12,
+          layout: { "text-field": ["get", "nama"], "text-font": HURUF, "text-size": 11.5, "text-offset": [0, 1.3], "text-anchor": "top", "text-max-width": 12, "text-optional": true },
+          paint: { "text-color": "hsl(222, 40%, 14%)", "text-halo-color": "#ffffff", "text-halo-width": 1.6 },
         });
       }
       setSiap(true);
+      setVersiGaya((v) => v + 1);
+    });
+    // Pengendali per lapisan cukup dipasang sekali; tetap berlaku setelah lapisan dipasang ulang.
+    const sembul = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10, className: "peta-sembul" });
+    m.on("mouseenter", "upt-titik", (e) => {
+      m.getCanvas().style.cursor = "pointer";
+      const f = e.features?.[0];
+      if (f && f.geometry.type === "Point") sembul.setLngLat(f.geometry.coordinates as [number, number]).setText(`${f.properties?.nama ?? ""}${f.properties?.perkiraan ? " (titik perkiraan)" : ""}`).addTo(m);
+    });
+    m.on("mouseleave", "upt-titik", () => {
+      m.getCanvas().style.cursor = "";
+      sembul.remove();
+    });
+    m.on("click", "upt-titik", (e) => {
+      const kode = e.features?.[0]?.properties?.kode;
+      if (kode) setPilihUpt(String(kode));
+    });
+    // Koordinat di bawah kursor, dan klik kanan untuk menyalin koordinat.
+    // Ditulis langsung ke elemen agar menggerakkan kursor tidak memicu render ulang seluruh halaman.
+    m.on("mousemove", (e) => {
+      const el = kursor.current;
+      if (!el) return;
+      el.hidden = false;
+      el.firstChild!.textContent = tulisTitik({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+    });
+    m.on("mouseout", () => {
+      if (kursor.current) kursor.current.hidden = true;
+    });
+    m.on("contextmenu", (e) => {
+      const teks = tulisTitik({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+      navigator.clipboard?.writeText(teks).then(
+        () => setSalin(teks),
+        () => setSalin(null)
+      );
     });
     return () => {
       pengamat.disconnect();
@@ -261,7 +297,13 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
     const titik = upt.filter((u) => (!kanwilId || u.kanwilId === kanwilId) && (tampilSemuaUpt || u.kondisi));
     (m.getSource("upt") as GeoJSONSource | undefined)?.setData({
       type: "FeatureCollection",
-      features: titik.map((u) => ({ type: "Feature", properties: { kode: u.kode, nama: u.nama }, geometry: { type: "Point", coordinates: [u.lng, u.lat] } })),
+      features: titik.map((u) => ({ type: "Feature", properties: { kode: u.kode, nama: u.nama, perkiraan: u.perkiraan }, geometry: { type: "Point", coordinates: [u.lng, u.lat] } })),
+    });
+    (m.getSource("lokasi") as GeoJSONSource | undefined)?.setData({
+      type: "FeatureCollection",
+      features: penandaTampil
+        .filter((p) => p.titikSendiri)
+        .map((p) => ({ type: "Feature" as const, properties: { nama: [...new Set(p.kegiatan.map((k) => k.lokasi))].join(" · ") }, geometry: { type: "Point" as const, coordinates: [p.lng, p.lat] } })),
     });
     (m.getSource("garis") as GeoJSONSource | undefined)?.setData({
       type: "FeatureCollection",
@@ -272,7 +314,7 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
           return u ? [{ type: "Feature" as const, properties: {}, geometry: { type: "LineString" as const, coordinates: [[u.lng, u.lat], [p.lng, p.lat]] } }] : [];
         }),
     });
-  }, [siap, upt, uptMap, penandaTampil, kanwilId, tampilSemuaUpt]);
+  }, [siap, versiGaya, upt, uptMap, penandaTampil, kanwilId, tampilSemuaUpt]);
 
   // 3. Penanda kegiatan (DOM supaya bisa berbentuk dan berdenyut). Yang paling genting digambar terakhir (di atas).
   React.useEffect(() => {
@@ -280,11 +322,63 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
     if (!m || !siap) return;
     daftarPenanda.current.forEach((x) => x.remove());
     daftarPenanda.current = [...penandaTampil].reverse().map((p) => {
-      const el = elemenPenanda(p, (x) => setPilihUpt(x.kodeUpt));
+      const el = elemenPenanda(p, !!uptMap.get(p.kodeUpt)?.perkiraan, (x) => setPilihUpt(x.kodeUpt));
       if (p.kodeUpt === pilihUpt) el.dataset.pilih = "1";
       return new maplibregl.Marker({ element: el }).setLngLat([p.lng, p.lat]).addTo(m);
     });
-  }, [siap, penandaTampil, pilihUpt]);
+  }, [siap, penandaTampil, pilihUpt, uptMap]);
+
+  React.useEffect(() => {
+    if (!salin) return;
+    const t = setTimeout(() => setSalin(null), 2200);
+    return () => clearTimeout(t);
+  }, [salin]);
+
+  React.useEffect(() => {
+    const ubah = () => setLayarPenuh(document.fullscreenElement === bagianPeta.current);
+    document.addEventListener("fullscreenchange", ubah);
+    return () => document.removeEventListener("fullscreenchange", ubah);
+  }, []);
+
+  const gantiJenis = (j: JenisPeta) => {
+    if (j === jenis) return;
+    setJenis(j);
+    setGagalDasar(false);
+    peta.current?.setStyle(gayaUntuk(j));
+  };
+
+  const togolLayarPenuh = () => {
+    const el = bagianPeta.current;
+    if (!el) return;
+    if (document.fullscreenElement) void document.exitFullscreen();
+    else void el.requestFullscreen?.();
+  };
+
+  const lokasiSaya = () => {
+    if (!("geolocation" in navigator)) {
+      setGps("Perangkat ini tidak mendukung GPS.");
+      return;
+    }
+    setGps("Membaca lokasi…");
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const m = peta.current;
+        if (!m) return;
+        const { latitude: lat, longitude: lng, accuracy } = pos.coords;
+        penandaSaya.current?.remove();
+        const el = document.createElement("div");
+        el.className = "peta-akurasi";
+        el.title = `Posisi Anda (±${Math.round(accuracy)} m)`;
+        penandaSaya.current = new maplibregl.Marker({ element: el }).setLngLat([lng, lat]).addTo(m);
+        m.flyTo({ center: [lng, lat], zoom: Math.max(m.getZoom(), 15), duration: 1200, essential: true });
+        setGps(`Posisi Anda: ${tulisTitik({ lat, lng })} (±${Math.round(accuracy)} m)`);
+      },
+      (err) => setGps(err.code === 1 ? "Izin lokasi ditolak di peramban." : "Lokasi belum terbaca."),
+      { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+    );
+  };
+
+  const terbangKe = (lat: number, lng: number) => peta.current?.flyTo({ center: [lng, lat], zoom: 17, duration: 1300, essential: true });
 
   // 4. Arahkan kamera: ke Kanwil terpilih, atau ke UPT terpilih.
   const arahkanKanwil = React.useCallback(
@@ -443,9 +537,29 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
       </aside>
 
       {/* Peta */}
-      <section className="relative order-1 h-[62dvh] min-h-[26rem] overflow-hidden rounded-[14px] border border-ink/[0.07] bg-[hsl(44_40%_90%)] shadow-[0_24px_50px_-30px_hsl(222_60%_20%/0.35)] lg:order-2 lg:h-[calc(100dvh-9rem)] lg:min-h-[34rem]">
+      <section ref={bagianPeta} className="relative order-1 h-[62dvh] min-h-[26rem] overflow-hidden rounded-[14px] border border-ink/[0.07] bg-[hsl(44_40%_90%)] shadow-[0_24px_50px_-30px_hsl(222_60%_20%/0.35)] lg:order-2 lg:h-[calc(100dvh-9rem)] lg:min-h-[34rem]">
         <div ref={wadah} className="!absolute inset-0" aria-label="Peta sebaran kegiatan pangan UPT" role="region" />
         {!siap && <div className="kilau absolute inset-0" aria-hidden />}
+
+        {/* Pilihan peta dasar */}
+        <div className="absolute left-3 top-3 flex overflow-hidden rounded-full border border-border bg-white/95 text-xs shadow-[0_6px_14px_-8px_hsl(224_60%_30%/0.5)] backdrop-blur-md" role="group" aria-label="Jenis peta dasar">
+          {(["jalan", "satelit", "medan"] as JenisPeta[]).map((j) => (
+            <button key={j} type="button" onClick={() => gantiJenis(j)} aria-pressed={jenis === j} className={cn("px-3 py-2 font-medium transition-colors duration-300", jenis === j ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
+              {LABEL_PETA[j]}
+            </button>
+          ))}
+        </div>
+
+        {/* Koordinat kursor dan pesan kecil */}
+        <div className="pointer-events-none absolute bottom-3 right-3 flex flex-col items-end gap-1.5">
+          {(salin || gps) && (
+            <p className="rounded-full bg-black/70 px-3 py-1 text-[0.6875rem] text-white">{salin ? `Koordinat disalin: ${salin}` : gps}</p>
+          )}
+          <p ref={kursor} hidden className="rounded-full bg-white/90 px-2.5 py-1 font-mono text-[0.6875rem] text-foreground shadow max-sm:!hidden" title="Klik kanan pada peta untuk menyalin koordinat">
+            <span />
+            <span className="font-sans text-muted-foreground"> · klik kanan untuk salin</span>
+          </p>
+        </div>
 
         {/* Kendali */}
         <div className="absolute right-3 top-3 flex flex-col gap-1.5">
@@ -453,6 +567,8 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
             { ikon: Plus, label: "Perbesar", aksi: () => peta.current?.zoomIn() },
             { ikon: Minus, label: "Perkecil", aksi: () => peta.current?.zoomOut() },
             { ikon: Globe2, label: "Seluruh Indonesia", aksi: () => arahkanKanwil("") },
+            { ikon: LocateFixed, label: "Lokasi saya (GPS)", aksi: lokasiSaya },
+            { ikon: layarPenuh ? Minimize2 : Maximize2, label: layarPenuh ? "Keluar layar penuh" : "Layar penuh", aksi: togolLayarPenuh },
             ...(fokus.kodeUpt || fokus.kanwilId
               ? [{ ikon: Crosshair, label: "Wilayah saya", aksi: () => (fokus.kodeUpt && uptMap.get(fokus.kodeUpt) ? pilihDanTerbang(fokus.kodeUpt) : arahkanKanwil(fokus.kanwilId ?? "")) }]
               : []),
@@ -493,7 +609,8 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
           <div className="mb-3 flex flex-wrap gap-x-4 gap-y-1.5">
             <span className="flex items-center gap-1.5"><Bentuk letak="Dalam UPT" kondisi="MENUNGGU" />Dalam UPT</span>
             <span className="flex items-center gap-1.5"><Bentuk letak="Luar UPT" kondisi="MENUNGGU" />Luar UPT</span>
-            <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-[hsl(224_45%_48%)]" />UPT lain</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[hsl(153_45%_30%)] ring-1 ring-white" />UPT (titik pasti)</span>
+            <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[hsl(35_70%_46%)] opacity-60" />UPT (titik perkiraan)</span>
           </div>
           <p className="mb-2 font-medium uppercase tracking-[0.16em] text-muted-foreground">Warna · kondisi lapangan</p>
           <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-3">
@@ -501,6 +618,7 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
               <span key={k} className="flex items-center gap-1.5"><Bentuk letak="Dalam UPT" kondisi={k} />{k === "TANPA_SESI" ? "Tanpa sesi" : k === "MENUNGGU" ? "Menunggu izin" : LABEL_KONDISI[k]}</span>
             ))}
           </div>
+          <p className="mt-2 max-w-[34ch] text-muted-foreground">Penanda bergaris putus-putus berada di titik perkiraan UPT, belum di lokasi sebenarnya.</p>
           {gagalDasar && <p className="mt-2 text-muted-foreground">Peta dasar cadangan dipakai.</p>}
           </>)}
         </div>
@@ -539,7 +657,7 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
                   </Link>
                 )}
                 {penandaTerpilih.length === 0 && <p className="text-sm text-muted-foreground">Tidak ada kegiatan pangan aktif di UPT ini.</p>}
-                {penandaTerpilih.flatMap((p) => p.kegiatan).map((k) => (
+                {penandaTerpilih.flatMap((p) => p.kegiatan.map((k) => ({ k, p }))).map(({ k, p }) => (
                   <article key={k.id} className="rounded-2xl border border-border bg-white p-3.5 shadow-sm">
                     <div className="flex items-start gap-2.5">
                       <span className="mt-0.5"><Bentuk letak={k.letak} kondisi={k.kondisi} ukuran={16} /></span>
@@ -555,6 +673,22 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
                       <div><dt className="text-muted-foreground">WB / luas</dt><dd className="font-mono">{k.wb ?? "-"} · {k.luas != null ? `${k.luas} ha` : "-"}</dd></div>
                       {k.gangguan > 0 && <div className="col-span-2"><dt className="text-muted-foreground">Gangguan terbuka</dt><dd className="font-mono">{k.gangguan}</dd></div>}
                     </dl>
+                    <div className="mt-3 rounded-xl bg-ink/[0.03] px-2.5 py-2 text-[0.6875rem] leading-relaxed text-muted-foreground">
+                      {p.titikSendiri ? (
+                        <>
+                          <span className="font-mono text-foreground">{tulisTitik({ lat: p.lat, lng: p.lng })}</span>
+                          {p.letak === "Luar UPT" && !terpilih.perkiraan && <> · {tulisJarak(jarakMeter({ lat: terpilih.lat, lng: terpilih.lng }, { lat: p.lat, lng: p.lng }))} dari UPT</>}
+                          <span className="mt-1 flex flex-wrap gap-x-3">
+                            <button type="button" onClick={() => terbangKe(p.lat, p.lng)} className="inline-flex items-center gap-1 font-medium text-primary hover:underline"><Navigation className="h-3 w-3" aria-hidden />Lihat dekat</button>
+                            <a href={tautanGoogleMaps({ lat: p.lat, lng: p.lng })} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-medium text-primary hover:underline">Google Maps <ExternalLink className="h-3 w-3" aria-hidden /></a>
+                          </span>
+                        </>
+                      ) : p.letak === "Luar UPT" ? (
+                        "Lokasi ini belum punya titik sendiri, jadi tampil di titik UPT. Operator dapat mengaturnya di Data induk › Lokasi."
+                      ) : (
+                        "Di dalam kompleks UPT."
+                      )}
+                    </div>
                     {k.sesiId && (
                       <Link href={`/sesi/${k.sesiId}`} className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-primary hover:underline">
                         Buka sesi <ExternalLink className="h-3.5 w-3.5" aria-hidden />
