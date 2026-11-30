@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { authorize, fail, success, zodFail, type ActionResult } from "./_shared";
-import { inmateSchema, locationSchema } from "@/lib/validations/planning";
+import { bacaTitik, inmateSchema, locationSchema } from "@/lib/validations/planning";
 import { isUniqueViolation, mapDbError } from "@/lib/errors";
 
 const DITOLAK = "Hanya Administrator atau Operator UPT yang dapat mengelola data induk.";
@@ -82,4 +82,26 @@ export async function importInmates(input: unknown): Promise<ActionResult<{ dita
   revalidatePath("/kegiatan");
   revalidatePath("/data-induk");
   return success({ ditambah: baru.length, dilewati: valid.length - baru.length, salah: salah.slice(0, 5) });
+}
+
+/** Mengatur titik koordinat lokasi yang sudah terdaftar. Operator hanya untuk lokasi UPT-nya sendiri. */
+export async function ubahTitikLokasi(input: unknown): Promise<ActionResult> {
+  const auth = await authorize(["administrator", "operator"]);
+  if (!auth.ok) return fail(auth.error);
+  const v = (input ?? {}) as { id?: unknown; titik?: unknown };
+  const id = typeof v.id === "string" && /^[0-9a-f-]{36}$/i.test(v.id) ? v.id : null;
+  if (!id) return fail("Lokasi tidak dikenali.");
+  const t = bacaTitik(typeof v.titik === "string" ? v.titik : "");
+  if (t === "salah") return fail("Titik tidak terbaca atau berada di luar Indonesia.");
+  let q = auth.supabase.from("master_locations").update({ latitude: t?.lat ?? null, longitude: t?.lng ?? null }).eq("id", id);
+  if (auth.role === "operator") {
+    const { data: p } = await auth.supabase.from("profiles").select("kode_upt").eq("id", auth.userId).maybeSingle();
+    q = q.eq("kode_upt", (p?.kode_upt ?? "-").toUpperCase().replace(/[^A-Z0-9]/g, ""));
+  }
+  const { data, error } = await q.select("id");
+  if (error) return fail(mapDbError(error, DITOLAK));
+  if (!data?.length) return fail("Lokasi tidak ditemukan atau bukan milik UPT Anda.");
+  revalidatePath("/data-induk");
+  revalidatePath("/peta");
+  return success();
 }
