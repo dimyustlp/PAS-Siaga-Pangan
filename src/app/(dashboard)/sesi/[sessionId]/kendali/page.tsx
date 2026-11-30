@@ -16,7 +16,7 @@ export default async function KendaliSesiPage({ params }: { params: Promise<{ se
   return (
     <div className="mx-auto max-w-[1400px] space-y-6">
       <Link href={`/sesi/${sessionId}`} className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" aria-hidden /> Kembali ke detail sesi</Link>
-      <PageHeader title="Kendali sesi" description="Status per variabel, dokumen wajib, kelompok kerja, perubahan rencana, alat dan bahan, akses pihak luar, pengembalian sebagian, dan kualitas data, sesuai pedoman pengamanan kegiatan ketahanan pangan." />
+      <PageHeader title="Kendali sesi" description="Tempat mencatat pemeriksaan pengamanan (8 hal), dokumen wajib, kelompok kerja, perubahan rencana, alat dan bahan, orang luar yang masuk, WB yang dikembalikan lebih awal, dan ketepatan waktu catatan." />
       <PanelKendali sessionId={sessionId} peran={user.role} />
     </div>
   );
