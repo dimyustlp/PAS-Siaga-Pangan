@@ -84,7 +84,7 @@ export function PanelPeran({ role, aktif, menungguSah, tanpaPengawal, tlTerlamba
     return (
       <div className="space-y-4">
         <Kotak judul="Antrean keputusan kesiapan" uraian="Sesi yang menunggu izin mulai dari Anda. Pengawal belum bisa mencatat sebelum Anda menyetujui." nada="biru" aksi={<Link href="/keputusan" className="inline-flex items-center gap-1 text-xs font-semibold text-primary hover:underline"><Gavel className="h-3.5 w-3.5" aria-hidden />Buka antrean</Link>}>
-          <Daftar rows={menunggu} kosong="Tidak ada sesi yang menunggu keputusan." href={(r) => "/keputusan"} />
+          <Daftar rows={menunggu} kosong="Tidak ada sesi yang menunggu keputusan." href={(r) => `/keputusan/${r.session_id}`} />
         </Kotak>
         <div className="grid gap-4 lg:grid-cols-2">
           <Kotak judul="Pantauan pengamanan" uraian="Hal yang perlu ditindaklanjuti sekarang.">
