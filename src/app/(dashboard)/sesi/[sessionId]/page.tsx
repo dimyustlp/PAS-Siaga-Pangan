@@ -31,8 +31,7 @@ export default async function DetailSesiPage({ params }: { params: Promise<{ ses
   const { sessionId } = await params;
   if (!z.string().uuid().safeParse(sessionId).success) notFound();
   const user = await requireUser();
-  const pemantau = user.role === "pemantau_kanwil" || user.role === "pemantau_pusat";
-  const data = await getSessionFull(sessionId, { dengan_nominatif: !pemantau });
+  const data = await getSessionFull(sessionId);
   if (!data) notFound();
 
   const now = new Date();
@@ -92,11 +91,11 @@ export default async function DetailSesiPage({ params }: { params: Promise<{ ses
         <PanelRekonsiliasi rek={data.rekonsiliasi} />
       </div>
 
-      {!pemantau && data.nominatif && (
+      {data.nominatif && (
         <Card>
           <CardHeader>
             <CardTitle>Daftar nominatif ({data.nominatif.length} WB)</CardTitle>
-            <CardDescription>Data pribadi WB hanya dibuka bagi peran yang menanganinya dan dibaca dari data induk tanpa disalin.</CardDescription>
+            <CardDescription>Dibaca langsung dari data induk. Pemantau Kanwil dan Pusat hanya dapat melihat, tidak mengubah.</CardDescription>
           </CardHeader>
           <CardContent>
             <ol className="columns-1 gap-8 text-sm sm:columns-2 lg:columns-3">
