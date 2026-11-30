@@ -185,7 +185,7 @@ async function TabKelompok({ supabase, upt, bisa }: Props) {
               <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2 p-5">
                 <span className="min-w-0">
                   <span className="font-semibold">{k.nama}</span>
-                  <span className="block text-xs text-muted-foreground">{[k.jenis_kegiatan, namaLokasi(k.lokasi_id), k.pembimbing ? `Bimker ${k.pembimbing}` : null].filter(Boolean).join(" · ") || "Belum ada rincian"}</span>
+                  <span className="block text-xs text-muted-foreground">{[k.jenis_kegiatan, namaLokasi(k.lokasi_id), k.pembimbing ? `Pembimbing kerja ${k.pembimbing}` : null].filter(Boolean).join(" · ") || "Belum ada rincian"}</span>
                 </span>
                 <Pill tone="biru">{isi.length} anggota</Pill>
               </summary>
@@ -227,12 +227,12 @@ async function TabPetugas({ supabase, upt, bisa }: Props) {
     <div className="space-y-6">
       <section className="grid grid-cols-2 gap-4 sm:grid-cols-3" aria-label="Ringkasan petugas">
         <StatCard icon={Users} nada="biru" nilai={daftar.length} label="petugas terdaftar" />
-        <StatCard icon={UserCheck} nada="hijau" nilai={sudah} label="sudah habituasi" />
-        <StatCard icon={ClipboardCheck} nada={daftar.length - sudah > 0 ? "kuning" : "hijau"} nilai={daftar.length - sudah} label="belum habituasi" />
+        <StatCard icon={UserCheck} nada="hijau" nilai={sudah} label="sudah ikut pembekalan" />
+        <StatCard icon={ClipboardCheck} nada={daftar.length - sudah > 0 ? "kuning" : "hijau"} nilai={daftar.length - sudah} label="belum ikut pembekalan" />
       </section>
       {bisa && (
         <Card>
-          <CardHeader><CardTitle>Tambah petugas</CardTitle><CardDescription>Habituasi adalah pembiasaan petugas dengan alur, catatan, dan SOP aplikasi sebelum bertugas.</CardDescription></CardHeader>
+          <CardHeader><CardTitle>Tambah petugas</CardTitle><CardDescription>Pembekalan (habituasi) adalah pengenalan alur kerja, cara mencatat, dan SOP aplikasi kepada petugas sebelum bertugas.</CardDescription></CardHeader>
           <CardContent>
             <ActionForm action={simpanPetugas} submit="Simpan petugas" fields={{ kode_upt: { v: upt }, nama: { s: "p-nama" }, nip: { s: "p-nip" }, jabatan: { s: "p-jabatan" }, regu: { s: "p-regu" }, tanggal_habituasi: { s: "p-tgl" }, materi_habituasi: { s: "p-materi" } }}>
               <div className="grid gap-4 sm:grid-cols-2">
@@ -240,8 +240,8 @@ async function TabPetugas({ supabase, upt, bisa }: Props) {
                 <Field label="NIP" htmlFor="p-nip"><Input id="p-nip" name="p-nip" inputMode="numeric" maxLength={24} /></Field>
                 <Field label="Jabatan" htmlFor="p-jabatan"><Input id="p-jabatan" name="p-jabatan" maxLength={120} /></Field>
                 <Field label="Regu" htmlFor="p-regu"><Input id="p-regu" name="p-regu" maxLength={60} /></Field>
-                <Field label="Tanggal habituasi" htmlFor="p-tgl" hint="Kosongkan bila belum."><Input id="p-tgl" name="p-tgl" type="date" /></Field>
-                <Field label="Materi habituasi" htmlFor="p-materi"><Input id="p-materi" name="p-materi" maxLength={300} /></Field>
+                <Field label="Tanggal pembekalan" htmlFor="p-tgl" hint="Kosongkan bila belum."><Input id="p-tgl" name="p-tgl" type="date" /></Field>
+                <Field label="Materi pembekalan" htmlFor="p-materi"><Input id="p-materi" name="p-materi" maxLength={300} /></Field>
               </div>
             </ActionForm>
           </CardContent>
@@ -257,14 +257,14 @@ async function TabPetugas({ supabase, upt, bisa }: Props) {
                   <div className="min-w-0">
                     <p className="font-medium">{p.nama}{p.nip ? <span className="ml-2 font-mono text-xs text-muted-foreground">{p.nip}</span> : null}</p>
                     <p className="text-xs text-muted-foreground">{[p.jabatan, p.regu ? `Regu ${p.regu}` : null].filter(Boolean).join(" · ") || "Jabatan belum diisi"}</p>
-                    {p.tanggal_habituasi && <p className="text-xs text-muted-foreground">Habituasi {fmtTanggal(p.tanggal_habituasi)}{p.materi_habituasi ? `: ${p.materi_habituasi}` : ""}</p>}
+                    {p.tanggal_habituasi && <p className="text-xs text-muted-foreground">Pembekalan {fmtTanggal(p.tanggal_habituasi)}{p.materi_habituasi ? `: ${p.materi_habituasi}` : ""}</p>}
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
-                    <Pill tone={p.tanggal_habituasi ? "hijau" : "kuning"}>{p.tanggal_habituasi ? "Sudah habituasi" : "Belum habituasi"}</Pill>
+                    <Pill tone={p.tanggal_habituasi ? "hijau" : "kuning"}>{p.tanggal_habituasi ? "Sudah ikut pembekalan" : "Belum ikut pembekalan"}</Pill>
                     {bisa && !p.tanggal_habituasi && (
-                      <ActionForm action={catatHabituasi} submit="Catat habituasi" className="flex flex-wrap items-end gap-2 space-y-0" fields={{ id: { v: p.id }, tanggal_habituasi: { s: `h-${p.id}` }, materi_habituasi: { s: `m-${p.id}` } }}>
-                        <Input name={`h-${p.id}`} type="date" required defaultValue={hariIniWib()} aria-label={`Tanggal habituasi ${p.nama}`} className="w-40" />
-                        <Input name={`m-${p.id}`} placeholder="Materi" maxLength={300} aria-label={`Materi habituasi ${p.nama}`} className="w-40" />
+                      <ActionForm action={catatHabituasi} submit="Catat pembekalan" className="flex flex-wrap items-end gap-2 space-y-0" fields={{ id: { v: p.id }, tanggal_habituasi: { s: `h-${p.id}` }, materi_habituasi: { s: `m-${p.id}` } }}>
+                        <Input name={`h-${p.id}`} type="date" required defaultValue={hariIniWib()} aria-label={`Tanggal pembekalan ${p.nama}`} className="w-40" />
+                        <Input name={`m-${p.id}`} placeholder="Materi" maxLength={300} aria-label={`Materi pembekalan ${p.nama}`} className="w-40" />
                       </ActionForm>
                     )}
                     {bisa && <ActionButton action={hapusInduk} input={{ tabel: "petugas_upt", id: p.id }} label="Hapus" confirm={`Hapus ${p.nama} dari daftar petugas?`} />}
@@ -353,10 +353,10 @@ async function TabWb({ supabase, upt, bisa }: Props) {
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <Card>
-        <CardHeader><CardTitle>Warga binaan terdaftar</CardTitle><CardDescription>Hanya Administrator, Operator, dan Kepala Pengamanan UPT yang dapat melihat daftar ini.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Warga binaan terdaftar</CardTitle><CardDescription>Daftar ini dapat dilihat Administrator, Operator, Kepala Pengamanan, Ka.UPT, serta Pemantau Kanwil dan Pusat. Yang dapat mengubah hanya Operator UPT dan Administrator.</CardDescription></CardHeader>
         <CardContent><p className="text-4xl font-semibold tabular-nums">{count ?? 0}</p><p className="text-sm text-muted-foreground">warga binaan aktif</p></CardContent>
       </Card>
-      {bisa && <Card><CardHeader><CardTitle>Impor warga binaan</CardTitle></CardHeader><CardContent><FormImporWb kodeUpt={upt} /></CardContent></Card>}
+      {bisa && <Card><CardHeader><CardTitle>Masukkan banyak WB sekaligus</CardTitle></CardHeader><CardContent><FormImporWb kodeUpt={upt} /></CardContent></Card>}
     </div>
   );
 }
@@ -390,11 +390,11 @@ async function TabAwal({ supabase, upt, bisa }: Props) {
                 <Field label="Periode pengamatan: sampai" htmlFor="periode_sampai"><Input id="periode_sampai" name="periode_sampai" type="date" defaultValue={a?.periode_sampai ?? ""} /></Field>
                 <Field label="Kegiatan per bulan" htmlFor="kegiatan_per_bulan" hint="Rata-rata kegiatan kerja luar yang berjalan setiap bulan."><Input id="kegiatan_per_bulan" name="kegiatan_per_bulan" inputMode="decimal" defaultValue={a?.kegiatan_per_bulan ?? ""} /></Field>
                 <Field label="Gangguan per bulan" htmlFor="gangguan_per_bulan"><Input id="gangguan_per_bulan" name="gangguan_per_bulan" inputMode="decimal" defaultValue={a?.gangguan_per_bulan ?? ""} /></Field>
-                <Field label="Catatan lengkap (%)" htmlFor="pct_catatan_lengkap" hint="Kegiatan yang dokumen dan catatannya lengkap (setara indikator E3)."><Input id="pct_catatan_lengkap" name="pct_catatan_lengkap" inputMode="decimal" defaultValue={a?.pct_catatan_lengkap ?? ""} /></Field>
-                <Field label="Catatan keluar dan kembali cocok (%)" htmlFor="pct_serah_terima_cocok" hint="Setara indikator E2."><Input id="pct_serah_terima_cocok" name="pct_serah_terima_cocok" inputMode="decimal" defaultValue={a?.pct_serah_terima_cocok ?? ""} /></Field>
-                <Field label="Temuan yang punya tindak lanjut (%)" htmlFor="pct_temuan_tindak_lanjut" hint="Setara indikator E5."><Input id="pct_temuan_tindak_lanjut" name="pct_temuan_tindak_lanjut" inputMode="decimal" defaultValue={a?.pct_temuan_tindak_lanjut ?? ""} /></Field>
-                <Field label="Tindak lanjut yang selesai (%)" htmlFor="pct_tindak_lanjut_selesai" hint="Setara indikator E6."><Input id="pct_tindak_lanjut_selesai" name="pct_tindak_lanjut_selesai" inputMode="decimal" defaultValue={a?.pct_tindak_lanjut_selesai ?? ""} /></Field>
-                <Field label="Waktu pelaporan kejadian (menit)" htmlFor="menit_pelaporan_kejadian" hint="Rata-rata selang dari kejadian sampai sampai ke pimpinan."><Input id="menit_pelaporan_kejadian" name="menit_pelaporan_kejadian" inputMode="decimal" defaultValue={a?.menit_pelaporan_kejadian ?? ""} /></Field>
+                <Field label="Catatan lengkap (%)" htmlFor="pct_catatan_lengkap" hint="Kegiatan yang dokumen dan catatannya lengkap (sama dengan indikator E3 di halaman Evaluasi)."><Input id="pct_catatan_lengkap" name="pct_catatan_lengkap" inputMode="decimal" defaultValue={a?.pct_catatan_lengkap ?? ""} /></Field>
+                <Field label="Catatan keluar dan kembali cocok (%)" htmlFor="pct_serah_terima_cocok" hint="Sama dengan indikator E2 di halaman Evaluasi."><Input id="pct_serah_terima_cocok" name="pct_serah_terima_cocok" inputMode="decimal" defaultValue={a?.pct_serah_terima_cocok ?? ""} /></Field>
+                <Field label="Temuan yang punya tindak lanjut (%)" htmlFor="pct_temuan_tindak_lanjut" hint="Sama dengan indikator E5 di halaman Evaluasi."><Input id="pct_temuan_tindak_lanjut" name="pct_temuan_tindak_lanjut" inputMode="decimal" defaultValue={a?.pct_temuan_tindak_lanjut ?? ""} /></Field>
+                <Field label="Tindak lanjut yang selesai (%)" htmlFor="pct_tindak_lanjut_selesai" hint="Sama dengan indikator E6 di halaman Evaluasi."><Input id="pct_tindak_lanjut_selesai" name="pct_tindak_lanjut_selesai" inputMode="decimal" defaultValue={a?.pct_tindak_lanjut_selesai ?? ""} /></Field>
+                <Field label="Waktu pelaporan kejadian (menit)" htmlFor="menit_pelaporan_kejadian" hint="Rata-rata waktu dari kejadian sampai dilaporkan ke pimpinan."><Input id="menit_pelaporan_kejadian" name="menit_pelaporan_kejadian" inputMode="decimal" defaultValue={a?.menit_pelaporan_kejadian ?? ""} /></Field>
                 <Field label="Sumber data" htmlFor="sumber_data"><Input id="sumber_data" name="sumber_data" maxLength={300} defaultValue={a?.sumber_data ?? ""} placeholder="Mis. buku register dan laporan bulanan" /></Field>
                 <Field label="Catatan" htmlFor="catatan" className="sm:col-span-2"><Textarea id="catatan" name="catatan" rows={2} maxLength={1000} defaultValue={a?.catatan ?? ""} /></Field>
               </div>
