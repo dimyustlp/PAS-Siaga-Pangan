@@ -213,7 +213,7 @@ export function PilihTitik({
       {gps.status === "gagal" && <p className="text-xs text-[hsl(0_70%_42%)]">{gps.pesan}</p>}
 
       <div className="relative h-72 overflow-hidden rounded-xl border border-border sm:h-80">
-        <div ref={wadah} className="absolute inset-0" role="region" aria-label="Peta untuk memilih titik. Klik peta atau geser penanda." />
+        <div ref={wadah} className="!absolute inset-0" role="region" aria-label="Peta untuk memilih titik. Klik peta atau geser penanda." />
         <div className="absolute left-2 top-2 flex overflow-hidden rounded-full border border-border bg-white/95 text-xs shadow">
           {(["satelit", "jalan", "medan"] as JenisPeta[]).map((j) => (
             <button key={j} type="button" onClick={() => gantiJenis(j)} aria-pressed={jenis === j} className={cn("px-3 py-1.5 font-medium", jenis === j ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground")}>
