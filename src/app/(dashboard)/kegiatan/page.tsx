@@ -5,6 +5,7 @@ import { FasePill } from "@/components/shared/session-panels";
 import { FormKegiatanMudah, FormSesiMudah } from "@/components/shared/form-kegiatan";
 import { FormImporWb, FormLokasi } from "@/components/shared/forms-operator";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { ambilSaranNamaPengawal } from "@/lib/data/saran-pengawal";
 import { createClient } from "@/lib/supabase/server";
 import { fmtTanggalPendek, hariIniWib } from "@/lib/format";
 import { labelJenis } from "@/lib/domain/jenis-kegiatan";
@@ -14,6 +15,7 @@ export const dynamic = "force-dynamic";
 
 export default async function KegiatanPage() {
   const supabase = await createClient();
+  const saranNama = await ambilSaranNamaPengawal(supabase);
   const [kegiatan, sesi, lokasi, pengawal, wb] = await Promise.all([
     supabase.from("activities").select("*").order("created_at", { ascending: false }).limit(100),
     supabase.from("v_session_overview").select("*").order("tanggal_sesi", { ascending: false }).limit(100),
@@ -47,7 +49,7 @@ export default async function KegiatanPage() {
         </Card>
         <Card>
           <CardHeader><CardTitle>Langkah 2 · Sesi harian</CardTitle><CardDescription>Rencana terbaru sudah terpilih; cukup pilih pengawal.</CardDescription></CardHeader>
-          <CardContent><FormSesiMudah kegiatan={opsiKegiatan} pengawal={pengawal.data ?? []} hariIni={hariIni} /></CardContent>
+          <CardContent><FormSesiMudah kegiatan={opsiKegiatan} pengawal={pengawal.data ?? []} hariIni={hariIni} saranNama={saranNama} /></CardContent>
         </Card>
       </div>
 
