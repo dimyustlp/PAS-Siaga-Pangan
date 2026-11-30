@@ -38,7 +38,7 @@ export default async function PersiapanSesiPage({ params }: { params: Promise<{ 
   const kurang: string[] = [];
   if (!sesi.dokumen_surat_perintah) kurang.push("surat perintah belum diunggah");
   if (!sesi.dokumen_rencana_pengamanan) kurang.push("rencana pengamanan belum diunggah");
-  if (jumlahNominatif === 0) kurang.push("daftar nominatif masih kosong");
+  if (jumlahNominatif === 0) kurang.push("daftar WB yang ikut masih kosong");
   INDIKATOR_KESIAPAN.filter((i) => i.kode !== "f" || sesi.pakai_gelang_monitor).forEach((i) => {
     if (!peta.get(i.kode)?.terpenuhi) kurang.push(`indikator ${i.kode.toUpperCase()} (${i.judul}) belum dicentang`);
   });
@@ -77,12 +77,12 @@ export default async function PersiapanSesiPage({ params }: { params: Promise<{ 
       {sesi.status_kesiapan === "Dapat Dimulai" && <Alert tone="sukses">Sesi sudah disetujui dan tidak bisa diubah lagi. Pelaksanaan dicatat Pengawal di lapangan.</Alert>}
 
       <Card>
-        <CardHeader><CardTitle>Dokumen wajib, kelompok kerja, dan kendali sesi</CardTitle><CardDescription>Dokumen wajib a sampai m, lahan aktif, kelompok kerja, perubahan rencana, status per variabel, alat dan bahan, serta akses pihak luar dicatat pada halaman Kendali sesi. Kepala Pengamanan baru dapat memutuskan Dapat Dimulai setelah dokumen yang berlaku tersedia.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Dokumen wajib, kelompok kerja, dan kendali sesi</CardTitle><CardDescription>Dokumen wajib (a sampai m), luas lahan yang dikerjakan, kelompok kerja, perubahan rencana, pemeriksaan pengamanan, alat dan bahan, serta orang luar yang masuk dicatat di halaman Kendali sesi. Kepala Pengamanan baru bisa memberi izin mulai setelah semua dokumen yang berlaku tersedia.</CardDescription></CardHeader>
         <CardContent><Button asChild size="sm"><Link href={`/sesi/${sessionId}/kendali`}>Buka kendali sesi</Link></Button></CardContent>
       </Card>
 
       <Card>
-        <CardHeader><CardTitle>Enam aspek kesiapan (A sampai F)</CardTitle><CardDescription>Centang setelah Anda memeriksa sendiri kondisinya; tambahkan catatan bila perlu.</CardDescription></CardHeader>
+        <CardHeader><CardTitle>Enam pemeriksaan kesiapan (A sampai F)</CardTitle><CardDescription>Centang setelah Anda memeriksa sendiri kondisinya; tambahkan catatan bila perlu.</CardDescription></CardHeader>
         <CardContent className="divide-y">
           {INDIKATOR_KESIAPAN.map((i) => {
             const k = peta.get(i.kode);
@@ -121,7 +121,7 @@ export default async function PersiapanSesiPage({ params }: { params: Promise<{ 
           </CardContent>
         </Card>
         <Card>
-          <CardHeader><CardTitle>Daftar nominatif WB</CardTitle><CardDescription>Jumlah WB pada rencana mengikuti daftar ini ({sesi.jumlah_narapidana} saat ini).</CardDescription></CardHeader>
+          <CardHeader><CardTitle>Daftar WB yang ikut</CardTitle><CardDescription>Jumlah WB pada rencana mengikuti daftar ini ({sesi.jumlah_narapidana} saat ini).</CardDescription></CardHeader>
           <CardContent>
             <NominatifEditor sessionId={sessionId} semua={wb.data ?? []} terpilih={(data.nominatif ?? []).map((n) => n.inmate_id)} editable={editable} />
           </CardContent>
@@ -130,7 +130,7 @@ export default async function PersiapanSesiPage({ params }: { params: Promise<{ 
 
       {editable && (
         <Card>
-          <CardHeader><CardTitle>Ubah isian sesi</CardTitle><CardDescription>Tanggal, pengawal, interval, alat, dan petugas pendukung.</CardDescription></CardHeader>
+          <CardHeader><CardTitle>Ubah isian sesi</CardTitle><CardDescription>Tanggal, pengawal, jarak waktu hitung WB, alat, dan petugas pendukung.</CardDescription></CardHeader>
           <CardContent><FormSesiUbah sesi={sesi} pengawal={pengawal.data ?? []} /></CardContent>
         </Card>
       )}
