@@ -222,7 +222,7 @@ export default async function BerkasPage({ searchParams }: { searchParams: Promi
           </CardHeader>
           <CardContent>
             {perKanwil.length === 0 ? (
-              <p className="text-sm text-muted-foreground">Belum ada UPT pada cakupan Anda.</p>
+              <p className="text-sm text-muted-foreground">Belum ada UPT di wilayah kerja Anda.</p>
             ) : (
               <div className="max-h-[28rem] overflow-auto rounded-lg border">
                 <TabelCari className="w-full min-w-[36rem] text-sm">
