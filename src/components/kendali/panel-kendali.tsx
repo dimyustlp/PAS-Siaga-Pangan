@@ -84,17 +84,17 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
       {/* ---------------- Status per variabel ---------------- */}
       <Card>
         <CardHeader>
-          <CardTitle>Status pengamanan per variabel</CardTitle>
+          <CardTitle>Pemeriksaan pengamanan (8 hal)</CardTitle>
           <CardDescription>
-            Status keseluruhan mengikuti temuan terberat yang masih berlangsung, tidak dirata-ratakan. Variabel yang kosong berarti belum diperiksa, bukan aman.
-            Keberadaan WB yang belum pasti sekurang-kurangnya MERAH; WB tidak ditemukan setelah pemeriksaan langsung berstatus KRITIS.
+            Status sesi mengikuti hal yang paling berat, bukan rata-rata. Hal yang belum diisi berarti belum diperiksa, bukan berarti aman.
+            Bila keberadaan WB belum pasti, statusnya paling rendah MERAH. Bila WB tidak ditemukan setelah dicek langsung, statusnya KRITIS.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span>Status keseluruhan sesi:</span>
+            <span>Status sesi saat ini:</span>
             <StatusBadge status={sesi.status_keamanan as SecurityStatus} />
-            <span className="text-muted-foreground">Penurunan hanya lewat keputusan Kepala Pengamanan dengan bukti pemulihan.</span>
+            <span className="text-muted-foreground">Status hanya bisa diturunkan oleh Kepala Pengamanan dengan bukti bahwa keadaan sudah pulih.</span>
           </div>
           <div className="grid gap-4 lg:grid-cols-2">
             {VARIABEL_STATUS.map((v) => {
@@ -117,7 +117,7 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
                     </p>
                   )}
                   <details className="text-xs">
-                    <summary className="cursor-pointer text-primary">Lihat tanda yang diamati dan tindakan minimum</summary>
+                    <summary className="cursor-pointer text-primary">Lihat tanda yang perlu diperhatikan dan tindakan minimal</summary>
                     <table className="mt-2 w-full border-collapse text-left">
                       <tbody>
                         {(["HIJAU", "KUNING", "MERAH", "KRITIS"] as const).map((k) => (
@@ -177,7 +177,7 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
           </div>
           {((riw.data ?? []) as Baris[]).length > 0 && (
             <details className="text-sm">
-              <summary className="cursor-pointer text-primary">Riwayat perubahan status variabel ({(riw.data ?? []).length})</summary>
+              <summary className="cursor-pointer text-primary">Riwayat perubahan status ({(riw.data ?? []).length})</summary>
               <ul className="mt-2 space-y-1 text-xs">
                 {((riw.data ?? []) as Baris[]).map((r) => (
                   <li key={s(r.id)}>{fmtWaktu(s(r.waktu))} · Variabel {s(r.no)}: {s(r.dari) || "-"} → {r.tb ? "Tidak berlaku" : s(r.ke)} · {s(r.alasan)}</li>
@@ -193,7 +193,7 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
         <CardHeader>
           <CardTitle>Dokumen wajib sebelum kegiatan</CardTitle>
           <CardDescription>
-            Kepala Pengamanan baru dapat memutuskan Dapat Dimulai bila semua dokumen yang berlaku tersedia. Daftar nominatif, rencana pengamanan, dan surat perintah dinilai otomatis dari data yang sudah diisi.
+            Kepala Pengamanan baru bisa memberi izin mulai bila semua dokumen yang berlaku sudah tersedia. Daftar WB yang ikut, rencana pengamanan, dan surat perintah tercentang otomatis dari data yang sudah diisi.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
@@ -270,15 +270,15 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
       {/* ---------------- Lahan aktif, kelompok kerja ---------------- */}
       <Card>
         <CardHeader>
-          <CardTitle>Lahan aktif dan kelompok kerja</CardTitle>
-          <CardDescription>Lahan tersedia (pada rencana kegiatan) dicatat terpisah dari lahan aktif pada hari ini. Perbandingan peserta atau luas per petugas hanya informasi beban pengawasan.</CardDescription>
+          <CardTitle>Lahan yang dikerjakan hari ini dan kelompok kerja</CardTitle>
+          <CardDescription>Luas lahan di rencana kegiatan dicatat terpisah dari luas yang benar-benar dikerjakan hari ini. Perbandingan jumlah WB atau luas lahan per petugas hanya untuk melihat beban pengawasan.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <p className="text-sm">Lahan aktif hari ini: <b>{sesi.lahan_aktif_ha === null ? "belum diisi" : `${nomorFmt(sesi.lahan_aktif_ha)} ha`}</b> · Batas keterlambatan entri: <b>{sesi.batas_keterlambatan_menit} menit</b> · Pengawas: <b>{sesi.petugas_ids.length}</b> akun, <b>{namaPetugas.length}</b> nama dicatat</p>
+          <p className="text-sm">Lahan dikerjakan hari ini: <b>{sesi.lahan_aktif_ha === null ? "belum diisi" : `${nomorFmt(sesi.lahan_aktif_ha)} ha`}</b> · Catatan dianggap terlambat setelah: <b>{sesi.batas_keterlambatan_menit} menit</b> · Pengawas: <b>{sesi.petugas_ids.length}</b> akun, <b>{namaPetugas.length}</b> nama dicatat</p>
           {bisaUbahPersiapan && (
             <ActionForm action={ubahLahanAktif} submit="Simpan" resetOnSuccess={false} className="flex flex-wrap items-end gap-3 space-y-0" fields={{ session_id: { v: sessionId }, lahan_aktif_ha: { n: "lahan_aktif_ha" }, batas_keterlambatan_menit: { n: "batas" } }}>
-              <Field label="Lahan aktif (ha)" htmlFor="la"><Input id="la" name="lahan_aktif_ha" inputMode="decimal" defaultValue={s(sesi.lahan_aktif_ha)} className="w-36" /></Field>
-              <Field label="Batas keterlambatan entri (menit)" htmlFor="bt"><Input id="bt" name="batas" inputMode="numeric" defaultValue={s(sesi.batas_keterlambatan_menit)} className="w-44" /></Field>
+              <Field label="Lahan dikerjakan hari ini (ha)" htmlFor="la"><Input id="la" name="lahan_aktif_ha" inputMode="decimal" defaultValue={s(sesi.lahan_aktif_ha)} className="w-36" /></Field>
+              <Field label="Catatan dianggap terlambat setelah (menit)" htmlFor="bt"><Input id="bt" name="batas" inputMode="numeric" defaultValue={s(sesi.batas_keterlambatan_menit)} className="w-44" /></Field>
             </ActionForm>
           )}
           <div className="overflow-x-auto">
@@ -333,7 +333,7 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
           {bisaPerubahan && (
             <ActionForm action={catatPerubahanRencana} submit="Catat" className="grid gap-2 sm:grid-cols-2" fields={{ session_id: { v: sessionId }, jenis: { s: "jenis" }, bagian: { s: "bagian" }, nilai_awal: { s: "nilai_awal" }, nilai_baru: { s: "nilai_baru" }, alasan: { s: "alasan" }, pejabat: { s: "pejabat" }, bukti_url: { s: "bukti_url" } }}>
               <Field label="Jenis" htmlFor="pj"><Select id="pj" name="jenis" defaultValue="Perubahan rencana"><option>Perubahan rencana</option><option>Koreksi data</option></Select></Field>
-              <Field label="Bagian yang berubah" htmlFor="pb"><Input id="pb" name="bagian" placeholder="Peserta, petugas, lokasi, lahan aktif, jadwal, alat, atau data yang salah tulis" /></Field>
+              <Field label="Bagian yang berubah" htmlFor="pb"><Input id="pb" name="bagian" placeholder="Peserta, petugas, lokasi, luas lahan, jadwal, alat, atau data yang salah tulis" /></Field>
               <Field label="Rencana awal atau data sebelum koreksi" htmlFor="pa"><Input id="pa" name="nilai_awal" /></Field>
               <Field label="Perubahan yang disetujui atau data sesudah koreksi" htmlFor="pn"><Input id="pn" name="nilai_baru" /></Field>
               <Field label="Alasan" htmlFor="pl" className="sm:col-span-2"><Textarea id="pl" name="alasan" rows={2} /></Field>
@@ -456,7 +456,7 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
       <Card>
         <CardHeader>
           <CardTitle>Kualitas data</CardTitle>
-          <CardDescription>Waktu pemeriksaan di lapangan dan waktu data diterima ditampilkan terpisah. Entri yang terlambat atau susulan tidak dianggap mutakhir sebelum diverifikasi pejabat pengamanan.</CardDescription>
+          <CardDescription>Jam pemeriksaan di lapangan dan jam data masuk ke sistem ditampilkan terpisah. Catatan yang terlambat dikirim atau diisi belakangan belum dianggap keadaan terbaru sampai dicek pejabat pengamanan.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -468,7 +468,7 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
             <Ukuran judul="Belum diverifikasi" nilai={s(kq?.entri_belum_verifikasi ?? 0)} />
           </div>
           {kepala && !tutup && Number(kq?.entri_belum_verifikasi ?? 0) > 0 && (
-            <ActionButton action={verifikasiEntri} input={{ session_id: sessionId }} label="Verifikasi semua entri sesi ini" confirm="Nyatakan seluruh entri sesi ini sudah Anda verifikasi?" variant="default" />
+            <ActionButton action={verifikasiEntri} input={{ session_id: sessionId }} label="Tandai semua catatan sesi ini sudah dicek" confirm="Nyatakan semua catatan lapangan sesi ini sudah Anda cek?" variant="default" />
           )}
         </CardContent>
       </Card>
