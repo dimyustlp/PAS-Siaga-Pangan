@@ -1,5 +1,5 @@
 import { LogOut } from "lucide-react";
-import { signOut } from "@/lib/actions/auth";
+import { FormKeluar } from "@/components/layout/form-keluar";
 import { ROLE_LABEL, type Role } from "@/lib/rbac";
 import { cn } from "@/lib/utils";
 
@@ -24,7 +24,7 @@ export function UserBar({ name, role, ringkas = false, gelap = false }: { name: 
           <p className={cn("truncate text-[0.6875rem]", gelap ? "text-white/70" : "text-muted-foreground")}>{ROLE_LABEL[role]}</p>
         </div>
       )}
-      <form action={signOut}>
+      <FormKeluar>
         <button
           type="submit"
           aria-label="Keluar"
@@ -36,7 +36,7 @@ export function UserBar({ name, role, ringkas = false, gelap = false }: { name: 
         >
           <LogOut className="h-4 w-4" aria-hidden />
         </button>
-      </form>
+      </FormKeluar>
     </div>
   );
 }

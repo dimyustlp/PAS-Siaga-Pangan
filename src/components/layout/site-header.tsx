@@ -3,7 +3,7 @@ import { LogOut } from "lucide-react";
 import { Logo, LogoInstansi } from "@/components/layout/logo";
 import { KerangkaSamping } from "@/components/layout/kerangka-samping";
 import { NavLinks } from "@/components/layout/nav-links";
-import { signOut } from "@/lib/actions/auth";
+import { FormKeluar } from "@/components/layout/form-keluar";
 import { LABEL_TINGKAT, ROLE_LABEL, tingkatPeran, type Role } from "@/lib/rbac";
 
 function inisial(nama: string) {
@@ -54,7 +54,7 @@ export function SiteHeader({ name, role, unit }: { name: string; role: Role; uni
             <p className="truncate text-[0.9rem] font-semibold">{name}</p>
             <p className="truncate font-mono text-[0.65rem] uppercase tracking-[0.08em] text-[#95D5B2]">{ROLE_LABEL[role]}</p>
           </div>
-          <form action={signOut}>
+          <FormKeluar>
             <button
               type="submit"
               aria-label="Keluar"
@@ -63,7 +63,7 @@ export function SiteHeader({ name, role, unit }: { name: string; role: Role; uni
             >
               <LogOut className="h-[1.1rem] w-[1.1rem]" aria-hidden />
             </button>
-          </form>
+          </FormKeluar>
         </div>
       </div>
     </KerangkaSamping>
