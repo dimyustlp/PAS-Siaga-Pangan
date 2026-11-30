@@ -108,9 +108,9 @@ const sessionFields = {
   tanggal_sesi: tanggal,
   petugas_ids: z
     .array(z.string().uuid())
-    .min(1, "Pilih minimal satu pengawal.")
     .max(20, "Maksimal 20 pengawal.")
     .refine((a) => new Set(a).size === a.length, "Ada pengawal yang dipilih dua kali."),
+  petugas_nama: z.array(z.string().trim().min(2, "Nama pengawal minimal 2 huruf.").max(100)).max(20, "Maksimal 20 nama.").default([]),
   jumlah_narapidana: z.number().int("Isi dengan bilangan bulat.").min(0).max(10_000),
   jumlah_alat_kerja: z.number().int("Isi dengan bilangan bulat.").min(0).max(10_000),
   rincian_alat: opt(1000),
@@ -121,9 +121,11 @@ const sessionFields = {
   pakai_gelang_monitor: z.boolean(),
 };
 
-export const sessionSchema = z.object({ activity_id: z.string().uuid("Pilih kegiatan."), ...sessionFields });
+const adaPengawal = (v: { petugas_ids: string[]; petugas_nama: string[] }) => v.petugas_ids.length + v.petugas_nama.length >= 1;
+const pesanPengawal = { path: ["petugas_ids"], message: "Pilih atau ketik minimal satu pengawal." };
+export const sessionSchema = z.object({ activity_id: z.string().uuid("Pilih kegiatan."), ...sessionFields }).refine(adaPengawal, pesanPengawal);
 
-export const sessionUpdateSchema = z.object({ session_id: z.string().uuid(), ...sessionFields });
+export const sessionUpdateSchema = z.object({ session_id: z.string().uuid(), ...sessionFields }).refine(adaPengawal, pesanPengawal);
 
 export const readinessItemSchema = z.object({
   session_id: z.string().uuid(),
