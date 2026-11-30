@@ -14,6 +14,15 @@ export async function middleware(request: NextRequest) {
 
   const { pathname } = request.nextUrl;
 
+  // Domain resmi: bila SITE_URL diisi (mis. https://pas-siagapangan.id), kunjungan lewat alamat *.vercel.app
+  // dialihkan ke domain resmi. Penerima alarm gelang tetap dilayani di alamat mana pun agar alarm tidak hilang.
+  const resmi = siteHost();
+  const host = request.headers.get("host") ?? "";
+  if (resmi && host !== resmi && host.endsWith(".vercel.app") && !pathname.startsWith("/api/gelang/")) {
+    const tujuan = new URL(request.nextUrl.pathname + request.nextUrl.search, `https://${resmi}`);
+    return NextResponse.redirect(tujuan, 308);
+  }
+
   // Penerima alarm dari sistem gelang tidak memakai login pengguna; kuncinya diperiksa di database.
   if (pathname.startsWith("/api/gelang/")) return NextResponse.next();
 
@@ -49,6 +58,16 @@ export async function middleware(request: NextRequest) {
   return getResponse();
 }
 
+function siteHost(): string | null {
+  const v = process.env.SITE_URL;
+  if (!v) return null;
+  try {
+    return new URL(v).host;
+  } catch {
+    return null;
+  }
+}
+
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|robots\\.txt|sw\\.js|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|webmanifest)$).*)"],
 };
