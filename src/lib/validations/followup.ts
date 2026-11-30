@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const sessionId = z.string().uuid("session_id harus berupa UUID.");
+const sessionId = z.string().uuid("Sesi tidak dikenali. Muat ulang halaman lalu coba lagi.");
 
 export const SUMBER_TINDAK_LANJUT = ["Gangguan", "Status keamanan", "Kesiapan", "Alarm gelang", "Evaluasi", "Lainnya"] as const;
 
@@ -13,7 +13,7 @@ export const followUpCreateSchema = z.object({
   penanggung_jawab_id: z.string().uuid().optional(),
   /** Boleh kosong bila penanggung jawab dipilih dari daftar akun; namanya diisi dari profil. */
   penanggung_jawab_nama: z.string().trim().max(150).optional().transform((v) => (v ? v : undefined)),
-  tenggat: z.string().datetime({ offset: true, message: "Tenggat tidak valid." }),
+  tenggat: z.string().datetime({ offset: true, message: "Batas waktu tidak sesuai. Periksa lagi." }),
   pemeriksaan_ulang_at: z.string().datetime({ offset: true }).optional(),
 });
 

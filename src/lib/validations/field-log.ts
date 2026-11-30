@@ -105,12 +105,12 @@ const WAKTU_BATAS_LAMPAU_MS = 7 * 24 * 3600_000;
 
 const base = z.object({
   /** Dibuat oleh perangkat pengawal. Mencegah entri ganda bila pengiriman diulang setelah sinyal pulih. */
-  client_id: z.string().uuid("client_id harus berupa UUID."),
-  session_id: z.string().uuid("session_id harus berupa UUID."),
+  client_id: z.string().uuid("Catatan tidak dikenali. Muat ulang halaman lalu coba lagi."),
+  session_id: z.string().uuid("Sesi tidak dikenali. Muat ulang halaman lalu coba lagi."),
   /** Jam kejadian sebenarnya (bukan jam kirim). Boleh mundur untuk entri susulan setelah offline. */
   waktu_kejadian: z
     .string()
-    .datetime({ offset: true, message: "Format waktu tidak valid." })
+    .datetime({ offset: true, message: "Format waktu tidak sesuai. Periksa lagi jam dan tanggalnya." })
     .refine((v) => Date.parse(v) <= Date.now() + WAKTU_TOLERANSI_MASA_DEPAN_MS, "Waktu kejadian tidak boleh di masa depan.")
     .refine((v) => Date.parse(v) >= Date.now() - WAKTU_BATAS_LAMPAU_MS, "Waktu kejadian lebih dari 7 hari lalu. Periksa tanggalnya."),
   /** Alamat berkas foto di bucket pas-siaga-evidence, pola: {session_id}/{nama_berkas}. */
@@ -139,5 +139,5 @@ export type FieldLogEntry = z.output<typeof fieldLogSchema>;
 
 export const fieldLogBatchSchema = z
   .array(z.unknown())
-  .min(1, "Tidak ada entri untuk dikirim.")
-  .max(100, "Maksimal 100 entri per pengiriman.");
+  .min(1, "Tidak ada catatan untuk dikirim.")
+  .max(100, "Maksimal 100 catatan sekali kirim.");

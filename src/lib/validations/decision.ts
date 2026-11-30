@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Validasi keputusan Kepala Pengamanan. Aturan alurnya sendiri dijaga di database.
 
-const sessionId = z.string().uuid("session_id harus berupa UUID.");
+const sessionId = z.string().uuid("Sesi tidak dikenali. Muat ulang halaman lalu coba lagi.");
 
 export const readinessDecisionSchema = z
   .object({
@@ -23,8 +23,8 @@ export const readinessDecisionSchema = z
 
 export const verifyIncidentSchema = z.object({
   session_id: sessionId,
-  incident_id: z.string().uuid("incident_id harus berupa UUID."),
-  catatan: z.string().trim().min(3, "Catatan verifikasi wajib diisi.").max(1000),
+  incident_id: z.string().uuid("Gangguan yang dipilih tidak dikenali. Muat ulang halaman lalu coba lagi."),
+  catatan: z.string().trim().min(3, "Catatan hasil pengecekan wajib diisi.").max(1000),
 });
 
 export const lowerStatusSchema = z.object({

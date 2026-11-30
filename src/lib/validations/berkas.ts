@@ -20,7 +20,7 @@ export const createBerkasSchema = z
     kategori: z.enum(KATEGORI_BERKAS, { errorMap: () => ({ message: "Kategori wajib dipilih." }) }),
     judul: z.string().trim().min(3, "Judul minimal 3 karakter.").max(200, "Judul maksimal 200 karakter."),
     keterangan: opt(1000),
-    tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid."),
+    tanggal: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak sesuai. Periksa lagi."),
     sumber: z.enum(["unggah", "tautan"]),
     path: opt(300),
     nama_berkas: opt(200),

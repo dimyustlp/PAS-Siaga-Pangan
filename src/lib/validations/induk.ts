@@ -6,7 +6,7 @@ const opt = (max: number) => z.string().trim().max(max, `Maksimal ${max} karakte
 const uptOpt = z.string().trim().max(40).optional().transform((v) => (v ? v : undefined));
 const tanggal = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus TTTT-BB-HH.");
 const tanggalOpt = tanggal.optional();
-const uuid = z.string().uuid("Data tidak valid.");
+const uuid = z.string().uuid("Ada data yang belum sesuai. Periksa lagi.");
 
 export const JENIS_KEGIATAN = ["Pertanian", "Peternakan", "Perikanan", "Perkebunan", "Lainnya"] as const;
 export const GOLONGAN_INVENTARIS = ["Alat kerja", "Sarana dan prasarana"] as const;
@@ -119,7 +119,7 @@ export const pengaturanSchema = z.object({
 export const grupTelegramSchema = z
   .object({
     nama: z.string().trim().min(2, "Nama grup minimal 2 karakter.").max(120),
-    chat_id: z.string().trim().regex(/^(-?[0-9]{5,20}|@[A-Za-z0-9_]{5,64})$/, "ID obrolan berupa angka (grup biasanya diawali minus) atau @namakanal."),
+    chat_id: z.string().trim().regex(/^(-?[0-9]{5,20}|@[A-Za-z0-9_]{5,64})$/, "ID grup Telegram berupa angka (biasanya diawali tanda minus) atau @namakanal."),
     tingkat: z.enum(["UPT", "Kanwil", "Direktorat"]),
     kode_upt: uptOpt,
     kanwil_id: uuid.optional(),

@@ -6,7 +6,7 @@ const opt = (max: number) =>
 export const ROLE_VALUES = ["administrator", "operator", "pengawal", "kepala_pengamanan", "pemantau_kanwil", "pemantau_pusat", "ka_upt"] as const;
 
 export const accountCreateSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Alamat email tidak valid."),
+  email: z.string().trim().toLowerCase().email("Penulisan email tidak sesuai, contoh: nama@instansi.go.id."),
   password: z.string().min(8, "Kata sandi minimal 8 karakter.").max(72, "Kata sandi maksimal 72 karakter."),
   nama: z.string().trim().min(1, "Nama lengkap wajib diisi.").max(150),
   nip: opt(30),
@@ -18,7 +18,7 @@ export const accountCreateSchema = z.object({
 export const accountUpdateSchema = z.object({
   id: z.string().uuid(),
   nama: z.string().trim().min(1, "Nama lengkap wajib diisi.").max(150).optional(),
-  email: z.string().trim().toLowerCase().email("Alamat email tidak valid.").optional(),
+  email: z.string().trim().toLowerCase().email("Penulisan email tidak sesuai, contoh: nama@instansi.go.id.").optional(),
   role: z.enum(ROLE_VALUES).optional(),
   is_active: z.boolean().optional(),
   kode_upt: opt(30),
@@ -42,7 +42,7 @@ export const uptSchema = z.object({
 });
 
 export const weeklyNoteSchema = z.object({
-  minggu_mulai: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid."),
+  minggu_mulai: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak sesuai. Periksa lagi."),
   kendala: z.string().trim().min(3, "Kendala wajib diisi.").max(2000),
   tindak_lanjut: opt(2000),
 });

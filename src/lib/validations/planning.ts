@@ -23,7 +23,7 @@ const tanggal = z
   .refine((s) => {
     const d = new Date(s + "T00:00:00Z");
     return !Number.isNaN(d.getTime()) && d.toISOString().startsWith(s);
-  }, "Tanggal tidak valid.");
+  }, "Tanggal tidak sesuai. Periksa lagi.");
 
 /**
  * Membaca titik koordinat yang ditempel dari Google Maps ("-6.2995, 106.5960" atau "-6,2995 106,5960").
