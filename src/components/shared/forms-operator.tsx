@@ -3,6 +3,7 @@ import { Field, Select, Textarea } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { createActivity, createSession, updateSession } from "@/lib/actions/sessions";
 import { createLocation, importInmates } from "@/lib/actions/master";
+import { NamaPengawalManualBebas } from "@/components/shared/nama-pengawal-manual";
 import { PilihTitik } from "@/components/peta/pilih-titik";
 import type { Tables } from "@/lib/supabase/database.types";
 
@@ -86,6 +87,7 @@ export function FormKegiatan({ lokasi }: { lokasi: Tables<"master_locations">[] 
 const kolomSesi = {
   tanggal_sesi: { s: "tanggal" },
   petugas_ids: { a: "petugas" },
+  petugas_nama: { a: "petugas_nama" },
   jumlah_alat_kerja: { n: "alat" },
   rincian_alat: { s: "rincian" },
   interval_pemeriksaan: { n: "interval" },
@@ -95,7 +97,7 @@ const kolomSesi = {
   petugas_p2u: { s: "p2u" },
 } as const;
 
-function IsianSesi({ pengawal, awal }: { pengawal: Pengawal[]; awal?: Tables<"daily_sessions"> }) {
+function IsianSesi({ pengawal, awal, saranNama = [] }: { pengawal: Pengawal[]; awal?: Tables<"daily_sessions">; saranNama?: string[] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label="Tanggal sesi" htmlFor="tanggal"><Input id="tanggal" name="tanggal" type="date" required defaultValue={awal?.tanggal_sesi} /></Field>
@@ -111,14 +113,17 @@ function IsianSesi({ pengawal, awal }: { pengawal: Pengawal[]; awal?: Tables<"da
         <input type="checkbox" name="gelang" className="h-4 w-4" defaultChecked={awal?.pakai_gelang_monitor ?? false} />
         Sesi memakai gelang monitor
       </label>
-      <Field label="Pengawal yang bertugas" className="sm:col-span-2" hint="Hanya Pengawal aktif dari UPT yang sama.">
-        <DaftarPengawal pengawal={pengawal} pilih={awal?.petugas_ids} />
+      <Field label="Pengawal yang bertugas" className="sm:col-span-2" hint="Pilih dari akun Pengawal UPT Anda, dan/atau ketik nama pengawal yang belum punya akun.">
+        <div className="space-y-3">
+          {pengawal.length > 0 && <DaftarPengawal pengawal={pengawal} pilih={awal?.petugas_ids} />}
+          <NamaPengawalManualBebas awal={awal?.petugas_nama ?? []} saran={saranNama} name="petugas_nama" />
+        </div>
       </Field>
     </div>
   );
 }
 
-export function FormSesiBaru({ kegiatan, pengawal }: { kegiatan: { id: string; label: string }[]; pengawal: Pengawal[] }) {
+export function FormSesiBaru({ kegiatan, pengawal, saranNama = [] }: { kegiatan: { id: string; label: string }[]; pengawal: Pengawal[]; saranNama?: string[] }) {
   return (
     <ActionForm
       action={createSession}
@@ -132,12 +137,12 @@ export function FormSesiBaru({ kegiatan, pengawal }: { kegiatan: { id: string; l
           {kegiatan.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
         </Select>
       </Field>
-      <IsianSesi pengawal={pengawal} />
+      <IsianSesi pengawal={pengawal} saranNama={saranNama} />
     </ActionForm>
   );
 }
 
-export function FormSesiUbah({ sesi, pengawal }: { sesi: Tables<"daily_sessions">; pengawal: Pengawal[] }) {
+export function FormSesiUbah({ sesi, pengawal, saranNama = [] }: { sesi: Tables<"daily_sessions">; pengawal: Pengawal[]; saranNama?: string[] }) {
   return (
     <ActionForm
       action={updateSession}
@@ -145,7 +150,7 @@ export function FormSesiUbah({ sesi, pengawal }: { sesi: Tables<"daily_sessions"
       resetOnSuccess={false}
       fields={{ session_id: { v: sesi.id }, jumlah_narapidana: { v: sesi.jumlah_narapidana }, ...kolomSesi }}
     >
-      <IsianSesi pengawal={pengawal} awal={sesi} />
+      <IsianSesi pengawal={pengawal} awal={sesi} saranNama={saranNama} />
     </ActionForm>
   );
 }
