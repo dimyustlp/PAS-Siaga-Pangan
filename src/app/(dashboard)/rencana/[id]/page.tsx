@@ -124,7 +124,7 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
                     <td className="px-3 py-3 text-right tabular-nums">{s.jumlah_narapidana}</td>
                     <td className="px-3 py-3">
                       {(nomPerSesi.get(s.id) ?? []).length === 0 ? (
-                        <span className="text-xs text-muted-foreground">Nominatif belum diisi</span>
+                        <span className="text-xs text-muted-foreground">Daftar WB belum diisi</span>
                       ) : (
                         <details>
                           <summary className="cursor-pointer text-primary">Lihat {(nomPerSesi.get(s.id) ?? []).length} WB</summary>
