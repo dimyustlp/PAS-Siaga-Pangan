@@ -160,7 +160,7 @@ export function PanelKesiapan({ data }: { data: SesiLengkap }) {
           <Pill tone={sesi.dokumen_surat_perintah ? "hijau" : "kuning"}>Surat perintah {sesi.dokumen_surat_perintah ? "terunggah" : "belum"}</Pill>
           <Pill tone={sesi.dokumen_rencana_pengamanan ? "hijau" : "kuning"}>Rencana pengamanan {sesi.dokumen_rencana_pengamanan ? "terunggah" : "belum"}</Pill>
           <Pill tone={data.nominatif && data.nominatif.length === sesi.jumlah_narapidana && sesi.jumlah_narapidana > 0 ? "hijau" : "kuning"}>
-            Nominatif {data.nominatif ? data.nominatif.length : "?"} dari {sesi.jumlah_narapidana} WB
+            Daftar WB: {data.nominatif ? data.nominatif.length : "?"} dari {sesi.jumlah_narapidana} orang
           </Pill>
         </div>
       </CardContent>
