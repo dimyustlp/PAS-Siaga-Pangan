@@ -295,6 +295,7 @@ export type Database = {
           pakai_gelang_monitor: boolean
           petugas_blok: string | null
           petugas_ids: string[]
+          petugas_nama: string[]
           petugas_p2u: string | null
           rincian_alat: string | null
           status_keamanan: Database["public"]["Enums"]["security_status"]
@@ -323,6 +324,7 @@ export type Database = {
           pakai_gelang_monitor?: boolean
           petugas_blok?: string | null
           petugas_ids?: string[]
+          petugas_nama?: string[]
           petugas_p2u?: string | null
           rincian_alat?: string | null
           status_keamanan?: Database["public"]["Enums"]["security_status"]
@@ -351,6 +353,7 @@ export type Database = {
           pakai_gelang_monitor?: boolean
           petugas_blok?: string | null
           petugas_ids?: string[]
+          petugas_nama?: string[]
           petugas_p2u?: string | null
           rincian_alat?: string | null
           status_keamanan?: Database["public"]["Enums"]["security_status"]
@@ -2472,7 +2475,7 @@ export type Database = {
         Returns: undefined
       }
       ubah_penugasan_sesi: {
-        Args: { p_petugas: string[]; p_session: string }
+        Args: { p_nama?: string[]; p_petugas: string[]; p_session: string }
         Returns: undefined
       }
       rekap_pangan_sdp: {
