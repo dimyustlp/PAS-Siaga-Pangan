@@ -460,12 +460,12 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
           <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            <Ukuran judul="Entri tercatat" nilai={s(kq?.entri_total ?? 0)} />
+            <Ukuran judul="Catatan lapangan" nilai={s(kq?.entri_total ?? 0)} />
             <Ukuran judul="Pengecekan lapangan terakhir" nilai={kq?.cek_terakhir_at ? fmtWaktu(s(kq.cek_terakhir_at)) : "-"} />
             <Ukuran judul="Data terakhir diterima" nilai={kq?.diterima_terakhir_at ? fmtWaktu(s(kq.diterima_terakhir_at)) : "-"} />
-            <Ukuran judul="Entri susulan" nilai={s(kq?.entri_susulan ?? 0)} />
+            <Ukuran judul="Diisi belakangan" nilai={s(kq?.entri_susulan ?? 0)} />
             <Ukuran judul={`Terlambat (> ${sesi.batas_keterlambatan_menit} menit)`} nilai={s(kq?.entri_terlambat ?? 0)} />
-            <Ukuran judul="Belum diverifikasi" nilai={s(kq?.entri_belum_verifikasi ?? 0)} />
+            <Ukuran judul="Belum dicek pimpinan" nilai={s(kq?.entri_belum_verifikasi ?? 0)} />
           </div>
           {kepala && !tutup && Number(kq?.entri_belum_verifikasi ?? 0) > 0 && (
             <ActionButton action={verifikasiEntri} input={{ session_id: sessionId }} label="Tandai semua catatan sesi ini sudah dicek" confirm="Nyatakan semua catatan lapangan sesi ini sudah Anda cek?" variant="default" />
