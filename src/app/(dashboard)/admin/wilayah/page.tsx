@@ -20,7 +20,7 @@ export default async function WilayahPage() {
 
   return (
     <div className="mx-auto max-w-[1680px] space-y-6">
-      <PageHeader title="UPT & Kanwil" description="Master unit kerja. Cakupan data pemantau Kanwil mengikuti Kanwil yang terdaftar di akunnya." />
+      <PageHeader title="UPT & Kanwil" description="Daftar UPT dan Kanwil. Pemantau Kanwil hanya melihat data UPT di Kanwil yang tercantum pada akunnya." />
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
           <CardHeader><CardTitle>Tambah Kanwil</CardTitle></CardHeader>
