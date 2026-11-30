@@ -9,11 +9,11 @@ const TGL = /^\d{4}-\d{2}-\d{2}$/;
 export async function GET(req: NextRequest) {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return new NextResponse("Belum masuk.", { status: 401 });
+  if (!user) return new NextResponse("Silakan masuk dulu.", { status: 401 });
 
   const dari = req.nextUrl.searchParams.get("dari") ?? "";
   const sampai = req.nextUrl.searchParams.get("sampai") ?? "";
-  if (!TGL.test(dari) || !TGL.test(sampai)) return new NextResponse("Periode tidak valid.", { status: 400 });
+  if (!TGL.test(dari) || !TGL.test(sampai)) return new NextResponse("Periode tidak sesuai. Periksa tanggal awal dan akhirnya.", { status: 400 });
 
   const [ind, sesi] = await Promise.all([
     supabase.rpc("indikator_evaluasi", { p_dari: dari, p_sampai: sampai }),
