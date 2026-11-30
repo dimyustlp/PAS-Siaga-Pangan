@@ -61,7 +61,7 @@ export default async function KeputusanPage() {
       <Bagian judul="Sedang berjalan" jumlah={berjalan.length} kosong="Tidak ada kegiatan yang sedang berjalan.">{berjalan.map((o) => <Baris key={o.session_id} o={o} now={now} />)}</Bagian>
       <Bagian judul="Siap ditutup" jumlah={siapTutup.length} kosong="Belum ada kegiatan yang kembali ke blok.">{siapTutup.map((o) => <Baris key={o.session_id} o={o} now={now} />)}</Bagian>
       <section className="space-y-2">
-        <h2 className="text-lg font-semibold">Tindak lanjut menunggu verifikasi <span className="text-sm font-normal text-muted-foreground">({verif?.length ?? 0})</span></h2>
+        <h2 className="text-lg font-semibold">Tindak lanjut menunggu dicek <span className="text-sm font-normal text-muted-foreground">({verif?.length ?? 0})</span></h2>
         {(verif ?? []).length === 0 ? <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">Tidak ada.</p> : (
           <ul className="divide-y rounded-lg border bg-card text-sm">
             {(verif ?? []).map((f) => (
