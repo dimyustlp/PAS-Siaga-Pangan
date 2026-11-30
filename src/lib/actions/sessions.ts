@@ -179,11 +179,13 @@ export async function ubahPenugasan(input: unknown): Promise<ActionResult> {
   const p = z
     .object({
       session_id: z.string().uuid(),
-      petugas_ids: z.array(z.string().uuid()).min(1, "Pilih minimal satu pengawal.").max(20, "Maksimal 20 pengawal."),
+      petugas_ids: z.array(z.string().uuid()).max(20, "Maksimal 20 pengawal."),
+      petugas_nama: z.array(z.string().trim().min(2).max(100)).max(20, "Maksimal 20 nama.").default([]),
     })
+    .refine((v) => v.petugas_ids.length + v.petugas_nama.length >= 1, { message: "Pilih atau ketik minimal satu pengawal." })
     .safeParse(input);
   if (!p.success) return fail(p.error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.");
-  const { error } = await auth.supabase.rpc("ubah_penugasan_sesi", { p_session: p.data.session_id, p_petugas: p.data.petugas_ids });
+  const { error } = await auth.supabase.rpc("ubah_penugasan_sesi", { p_session: p.data.session_id, p_petugas: p.data.petugas_ids, p_nama: p.data.petugas_nama });
   if (error) {
     const m = (error.message ?? "").trim();
     return fail(m && /^[A-Z]/.test(m) && !/violates|row-level security|permission denied/i.test(m) ? m : mapDbError(error, DITOLAK));
