@@ -11,7 +11,7 @@ import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { labelJenis } from "@/lib/domain/jenis-kegiatan";
 
-export const metadata = { title: "Entri lapangan" };
+export const metadata = { title: "Pencatatan lapangan" };
 export const dynamic = "force-dynamic";
 
 export default async function EntriPage({ params, searchParams }: { params: Promise<{ sessionId: string }>; searchParams: Promise<{ tab?: string }> }) {
