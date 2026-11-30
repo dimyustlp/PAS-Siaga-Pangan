@@ -18,9 +18,8 @@ const H = ({ children }: { children: React.ReactNode }) => <h2 className="mb-2 m
 export default async function LaporanPage({ params }: { params: Promise<{ sessionId: string }> }) {
   const { sessionId } = await params;
   if (!z.string().uuid().safeParse(sessionId).success) notFound();
-  const user = await requireUser();
-  const pemantau = user.role === "pemantau_kanwil" || user.role === "pemantau_pusat";
-  const d = await getSessionFull(sessionId, { dengan_nominatif: !pemantau });
+  await requireUser();
+  const d = await getSessionFull(sessionId);
   if (!d) notFound();
   const { sesi, kegiatan, lokasi, ringkas: o, rekonsiliasi: r, nama } = d;
   const kronologis = [...d.logs].reverse();
