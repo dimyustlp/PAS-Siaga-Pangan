@@ -56,7 +56,7 @@ export async function progressFollowUp(input: unknown): Promise<ActionResult> {
   const { data: fu } = await auth.supabase.from("follow_ups").select("session_id").eq("id", id).maybeSingle();
   if (!fu) return fail("Tindak lanjut tidak ditemukan.");
   if (bukti_path) {
-    if (!isSafeStoragePath(bukti_path, fu.session_id)) return fail("Alamat foto bukti tidak valid untuk sesi ini.");
+    if (!isSafeStoragePath(bukti_path, fu.session_id)) return fail("Foto bukti ini bukan milik sesi ini.");
     if (!(await storageObjectExists(auth.supabase, "pas-siaga-evidence", bukti_path))) {
       return fail("Foto bukti belum ditemukan di penyimpanan. Unggah ulang lalu coba lagi.");
     }
@@ -87,7 +87,7 @@ export async function verifyFollowUp(input: unknown): Promise<ActionResult> {
     .eq("status", "Selesai")
     .select("id");
   if (error) return fail(mapDbError(error, DITOLAK));
-  if (!data || data.length === 0) return fail("Hanya tindak lanjut berstatus Selesai yang bisa diverifikasi.");
+  if (!data || data.length === 0) return fail("Hanya tindak lanjut yang sudah selesai yang bisa dicek.");
   refresh();
   return success();
 }

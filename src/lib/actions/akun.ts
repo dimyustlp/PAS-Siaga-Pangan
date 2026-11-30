@@ -17,7 +17,7 @@ function pesan(error: { code?: string | null; message?: string | null }): string
 const opt = (max: number) => z.string().trim().max(max).optional().transform((v) => (v ? v : undefined));
 
 const buatSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Alamat email tidak valid."),
+  email: z.string().trim().toLowerCase().email("Penulisan email tidak sesuai, contoh: nama@instansi.go.id."),
   password: z.string().min(8, "Kata sandi minimal 8 karakter.").max(72),
   nama: z.string().trim().min(1, "Nama lengkap wajib diisi.").max(150),
   nip: opt(30),

@@ -8,14 +8,14 @@ import { isUniqueViolation, mapDbError } from "@/lib/errors";
 import type { Json } from "@/lib/supabase/database.types";
 
 const DITOLAK =
-  "Entri ditolak: sesi belum berstatus Dapat Dimulai, sudah ditutup, atau Anda tidak ditugaskan pada sesi ini.";
+  "Catatan ditolak: sesi belum diizinkan mulai, sudah ditutup, atau Anda tidak ditugaskan di sesi ini.";
 
 type InsertOutcome = { ok: true; duplikat: boolean } | { ok: false; error: string };
 
 /** Menyimpan satu entri. Pengiriman ulang entri yang sama (client_id sama) dianggap berhasil, bukan galat. */
 async function insertEntry(supabase: ServerClient, entry: FieldLogEntry): Promise<InsertOutcome> {
   if (entry.bukti_path && !isSafeStoragePath(entry.bukti_path, entry.session_id)) {
-    return { ok: false, error: "Alamat foto bukti tidak valid untuk sesi ini." };
+    return { ok: false, error: "Foto bukti ini bukan milik sesi ini." };
   }
 
   const { error } = await supabase.from("field_logs").insert({
@@ -39,7 +39,7 @@ async function insertEntry(supabase: ServerClient, entry: FieldLogEntry): Promis
       .eq("session_id", entry.session_id)
       .maybeSingle();
     if (data) return { ok: true, duplikat: true };
-    return { ok: false, error: "Pengenal entri bentrok dengan entri lain. Buat entri baru." };
+    return { ok: false, error: "Catatan ini bentrok dengan catatan lain. Silakan buat catatan baru." };
   }
   return { ok: false, error: mapDbError(error, DITOLAK) };
 }
@@ -101,7 +101,7 @@ export async function submitFieldLogBatch(
         index,
         client_id: typeof cid === "string" ? cid : null,
         ok: false,
-        error: p.error.issues[0]?.message ?? "Isian tidak valid.",
+        error: p.error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.",
       };
     }
   });

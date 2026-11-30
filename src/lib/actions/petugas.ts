@@ -23,7 +23,7 @@ export async function catatPetugas(input: unknown): Promise<ActionResult<{ id: s
   const auth = await authorize(["pengawal", "operator"]);
   if (!auth.ok) return fail(auth.error);
   const p = catatSchema.safeParse(input);
-  if (!p.success) return fail(p.error.issues[0]?.message ?? "Isian tidak valid.");
+  if (!p.success) return fail(p.error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.");
   const { data, error } = await auth.supabase.rpc("catat_petugas_sesi", {
     p_session: p.data.session_id,
     p_nama: p.data.nama,
@@ -39,7 +39,7 @@ export async function hapusPetugas(input: unknown): Promise<ActionResult> {
   const auth = await authorize(["pengawal", "operator"]);
   if (!auth.ok) return fail(auth.error);
   const p = z.object({ id: z.string().uuid(), session_id: z.string().uuid() }).safeParse(input);
-  if (!p.success) return fail("Isian tidak valid.");
+  if (!p.success) return fail("Ada isian yang belum sesuai. Periksa lagi.");
   const { error } = await auth.supabase.rpc("hapus_petugas_sesi", { p_id: p.data.id });
   if (error) return fail(pesan(error, "Petugas belum bisa dihapus."));
   revalidatePath(`/lapangan/${p.data.session_id}/entri`);

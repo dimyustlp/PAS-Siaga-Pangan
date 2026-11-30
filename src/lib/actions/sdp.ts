@@ -60,7 +60,7 @@ export async function sembunyikanBeritaLuar(input: unknown): Promise<ActionResul
   const auth = await authorize(["administrator", "pemantau_pusat"]);
   if (!auth.ok) return fail(auth.error);
   const id = z.coerce.number().int().positive().safeParse((input as { id?: unknown })?.id);
-  if (!id.success) return fail("Data tidak valid.");
+  if (!id.success) return fail("Ada data yang belum sesuai. Periksa lagi.");
   const { error } = await auth.supabase.rpc("admin_sembunyikan_berita_luar", { p_id: id.data });
   if (error) return fail(mapDbError(error, "Hanya Administrator atau Pemantau Pusat."));
   revalidatePath("/berita");

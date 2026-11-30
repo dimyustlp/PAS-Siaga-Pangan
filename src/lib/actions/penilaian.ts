@@ -10,9 +10,9 @@ import { longgar } from "@/lib/supabase/longgar";
 
 const PENILAI = ["administrator", "operator", "kepala_pengamanan"] as const;
 const DITOLAK = "Tindakan ditolak: peran atau status penilaian saat ini tidak mengizinkannya.";
-const id = z.string().uuid("Penilaian tidak valid.");
+const id = z.string().uuid("Penilaian tidak dikenali.");
 const teks = (maks: number) => z.string().trim().max(maks, `Maksimal ${maks} karakter.`);
-const tanggal = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak valid.");
+const tanggal = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Tanggal tidak sesuai. Periksa lagi.");
 
 function segarkan(penilaianId?: string) {
   revalidatePath("/penilaian");
@@ -90,7 +90,7 @@ export async function simpanSkor(input: unknown): Promise<ActionResult> {
   const p = skorSchema.safeParse(input);
   if (!p.success) return zodFail(p.error);
   const v = p.data;
-  if (v.nilai === "TB" && !v.alasan_tb) return fail("Alasan wajib diisi bila memilih TB.", { alasan_tb: ["Wajib diisi."] });
+  if (v.nilai === "TB" && !v.alasan_tb) return fail("Alasan wajib diisi bila memilih Tidak berlaku (TB).", { alasan_tb: ["Wajib diisi."] });
   const { data, error } = await longgar(auth.supabase)
     .from("penilaian_skor")
     .update({

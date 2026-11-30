@@ -23,7 +23,7 @@ export async function selesaikanTahap(input: unknown): Promise<ActionResult<{ id
   const auth = await authorize(["pengawal", "operator"]);
   if (!auth.ok) return fail(auth.error);
   const p = tahapSchema.safeParse(input);
-  if (!p.success) return fail(p.error.issues[0]?.message ?? "Isian tidak valid.");
+  if (!p.success) return fail(p.error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.");
   const { data, error } = await auth.supabase.rpc("selesaikan_tahap", {
     p_session: p.data.session_id,
     p_tahap: p.data.tahap,
@@ -40,7 +40,7 @@ export async function hapusLampiran(input: unknown): Promise<ActionResult> {
   const auth = await authorize(["pengawal", "operator"]);
   if (!auth.ok) return fail(auth.error);
   const p = z.object({ id: z.string().uuid(), session_id: z.string().uuid() }).safeParse(input);
-  if (!p.success) return fail("Isian tidak valid.");
+  if (!p.success) return fail("Ada isian yang belum sesuai. Periksa lagi.");
   const { error } = await auth.supabase.rpc("hapus_lampiran", { p_id: p.data.id });
   if (error) return fail(pesanDb(error, "Lampiran tidak bisa dihapus."));
   revalidatePath(`/lapangan/${p.data.session_id}/entri`);
@@ -51,7 +51,7 @@ export async function sahkanLaporan(input: unknown): Promise<ActionResult> {
   const auth = await authorize(["ka_upt"]);
   if (!auth.ok) return fail(auth.error);
   const p = z.object({ session_id: z.string().uuid(), catatan: z.string().trim().max(1000).optional() }).safeParse(input);
-  if (!p.success) return fail("Isian tidak valid.");
+  if (!p.success) return fail("Ada isian yang belum sesuai. Periksa lagi.");
   const { error } = await auth.supabase.rpc("sahkan_laporan", { p_session: p.data.session_id, p_catatan: p.data.catatan ?? "" });
   if (error) return fail(pesanDb(error, "Laporan belum bisa disahkan."));
   revalidatePath(`/sesi/${p.data.session_id}`);
@@ -72,7 +72,7 @@ export async function ubahKopSurat(input: unknown): Promise<ActionResult> {
   const auth = await authorize(["administrator", "operator"]);
   if (!auth.ok) return fail(auth.error);
   const p = kopSchema.safeParse(input);
-  if (!p.success) return fail(p.error.issues[0]?.message ?? "Isian tidak valid.");
+  if (!p.success) return fail(p.error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.");
   const { error } = await auth.supabase.rpc("ubah_kop_upt", {
     p_kode: p.data.kode,
     p_alamat: p.data.alamat ?? null,
@@ -102,7 +102,7 @@ export async function ubahKopLengkap(input: unknown): Promise<ActionResult> {
   const auth = await authorize(["administrator", "operator"]);
   if (!auth.ok) return fail(auth.error);
   const p = kopLengkapSchema.safeParse(input);
-  if (!p.success) return fail(p.error.issues[0]?.message ?? "Isian tidak valid.");
+  if (!p.success) return fail(p.error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.");
   const { error } = await auth.supabase.rpc("ubah_kop_upt_lengkap", {
     p_kode: p.data.kode,
     p_baris: p.data.baris,
@@ -131,7 +131,7 @@ export async function aturDrive(input: unknown): Promise<ActionResult> {
   const auth = await authorize(["administrator"]);
   if (!auth.ok) return fail(auth.error);
   const p = driveSchema.safeParse(input);
-  if (!p.success) return fail(p.error.issues[0]?.message ?? "Isian tidak valid.");
+  if (!p.success) return fail(p.error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.");
   if (p.data.aktif && p.data.url) {
     // Uji sambungan: aplikasi web yang benar menjawab {"ok":true,"layanan":"PAS-SIAGA Pangan"}.
     try {

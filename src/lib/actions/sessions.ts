@@ -80,7 +80,7 @@ export async function resubmitSession(sessionId: unknown): Promise<ActionResult>
   const auth = await authorize(["operator"]);
   if (!auth.ok) return fail(auth.error);
   const id = z.string().uuid().safeParse(sessionId);
-  if (!id.success) return fail("Sesi tidak valid.");
+  if (!id.success) return fail("Sesi tidak dikenali.");
 
   const { data, error } = await auth.supabase
     .from("daily_sessions")
@@ -108,7 +108,7 @@ export async function attachSessionDocument(input: unknown): Promise<ActionResul
   if (!parsed.success) return zodFail(parsed.error);
   const { session_id, jenis, path } = parsed.data;
 
-  if (!isSafeStoragePath(path, session_id)) return fail("Alamat berkas tidak valid untuk sesi ini.");
+  if (!isSafeStoragePath(path, session_id)) return fail("Berkas ini bukan milik sesi ini.");
   if (!(await storageObjectExists(auth.supabase, "pas-siaga-documents", path))) {
     return fail("Berkas belum ditemukan di penyimpanan. Unggah ulang lalu coba lagi.");
   }
@@ -182,7 +182,7 @@ export async function ubahPenugasan(input: unknown): Promise<ActionResult> {
       petugas_ids: z.array(z.string().uuid()).min(1, "Pilih minimal satu pengawal.").max(20, "Maksimal 20 pengawal."),
     })
     .safeParse(input);
-  if (!p.success) return fail(p.error.issues[0]?.message ?? "Isian tidak valid.");
+  if (!p.success) return fail(p.error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.");
   const { error } = await auth.supabase.rpc("ubah_penugasan_sesi", { p_session: p.data.session_id, p_petugas: p.data.petugas_ids });
   if (error) {
     const m = (error.message ?? "").trim();
@@ -214,7 +214,7 @@ export async function ubahRencanaBagian(input: unknown): Promise<ActionResult> {
   const auth = await authorize(["operator"]);
   if (!auth.ok) return fail(auth.error);
   const p = bagianSchema.safeParse(input);
-  if (!p.success) return fail(p.error.issues[0]?.message ?? "Isian tidak valid.");
+  if (!p.success) return fail(p.error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.");
   const v = p.data;
   const kosong = (x: string | undefined) => (x && x.length > 0 ? x : null);
   let perubahan: TablesUpdate<"activities">;

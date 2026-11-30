@@ -11,7 +11,7 @@ import { longgar } from "@/lib/supabase/longgar";
 // Aturan sebenarnya dijaga RLS dan fungsi di database (migrasi 21).
 
 const DITOLAK = "Pencatatan ditolak: sesi sudah ditutup, atau peran Anda tidak berwenang pada sesi ini.";
-const sid = z.string().uuid("Sesi tidak valid.");
+const sid = z.string().uuid("Sesi tidak dikenali.");
 const teks = (maks: number) => z.string().trim().max(maks, `Maksimal ${maks} karakter.`);
 const wajib = (maks: number, pesan: string) => z.string().trim().min(1, pesan).max(maks, `Maksimal ${maks} karakter.`);
 const angka = (pesan: string) => z.number({ invalid_type_error: pesan, required_error: pesan }).finite(pesan).min(0, "Tidak boleh negatif.").max(10_000_000, "Angka terlalu besar.");
@@ -71,7 +71,7 @@ export async function lampirkanDokumenWajib(input: unknown): Promise<ActionResul
   const p = lampiranSchema.safeParse(input);
   if (!p.success) return zodFail(p.error);
   const v = p.data;
-  if (!v.path.startsWith(`${v.session_id}/`) || v.path.includes("..")) return fail("Alamat berkas tidak valid untuk sesi ini.");
+  if (!v.path.startsWith(`${v.session_id}/`) || v.path.includes("..")) return fail("Berkas ini bukan milik sesi ini.");
   if (!(await storageObjectExists(auth.supabase, "pas-siaga-documents", v.path))) return fail("Berkas belum ditemukan di penyimpanan. Unggah ulang lalu coba lagi.");
   const { data: lama } = await longgar(auth.supabase).from("sesi_dokumen").select("storage_path").eq("session_id", v.session_id).eq("kode", v.kode).maybeSingle();
   if ((lama as { storage_path?: string | null } | null)?.storage_path) {
@@ -304,7 +304,7 @@ const waktuOpsional = z
   .string()
   .trim()
   .optional()
-  .refine((s) => !s || !Number.isNaN(new Date(s).getTime()), "Waktu tidak valid.");
+  .refine((s) => !s || !Number.isNaN(new Date(s).getTime()), "Waktu tidak sesuai. Periksa lagi jam dan tanggalnya.");
 
 const aksesSchema = z.object({
   session_id: sid,

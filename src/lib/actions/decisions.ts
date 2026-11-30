@@ -76,7 +76,7 @@ export async function lowerSecurityStatus(input: unknown): Promise<ActionResult>
   if (!parsed.success) return zodFail(parsed.error);
   const { session_id, bukti_path, catatan, status_baru } = parsed.data;
 
-  if (!isSafeStoragePath(bukti_path, session_id)) return fail("Alamat foto bukti tidak valid untuk sesi ini.");
+  if (!isSafeStoragePath(bukti_path, session_id)) return fail("Foto bukti ini bukan milik sesi ini.");
   if (!(await storageObjectExists(auth.supabase, "pas-siaga-evidence", bukti_path))) {
     return fail("Foto bukti belum ditemukan di penyimpanan. Unggah ulang lalu coba lagi.");
   }
@@ -118,11 +118,11 @@ export async function checkReconciliation(sessionId: unknown): Promise<ActionRes
   const auth = await authorize(["administrator", "operator", "kepala_pengamanan"]);
   if (!auth.ok) return fail(auth.error);
   const id = z.string().uuid().safeParse(sessionId);
-  if (!id.success) return fail("Sesi tidak valid.");
+  if (!id.success) return fail("Sesi tidak dikenali.");
 
   const { data, error } = await auth.supabase.rpc("rekonsiliasi_sesi", { p_session: id.data });
   if (error) return fail(mapDbError(error));
   const rek = parseRekonsiliasi(data);
-  if (!rek) return fail("Hasil rekonsiliasi tidak terbaca.");
+  if (!rek) return fail("Hasil pencocokan jumlah WB dan alat tidak terbaca.");
   return success(rek);
 }

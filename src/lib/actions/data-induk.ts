@@ -50,7 +50,7 @@ export async function tambahAnggotaKelompok(input: unknown): Promise<ActionResul
   if (nomor.length === 0) return fail("Tempel minimal satu nomor registrasi.");
 
   const { data: kel } = await auth.supabase.from("kelompok_kerja").select("id,kode_upt").eq("id", parsed.data.kelompok_id).maybeSingle();
-  if (!kel) return fail("Kelompok tidak ditemukan atau di luar cakupan Anda.");
+  if (!kel) return fail("Kelompok tidak ditemukan atau di luar wilayah kerja Anda.");
 
   const { data: wb } = await auth.supabase.from("master_inmates").select("id,nomor_registrasi").eq("kode_upt", kel.kode_upt).in("nomor_registrasi", nomor);
   const ditemukan = new Set((wb ?? []).map((w) => w.nomor_registrasi));
@@ -109,7 +109,7 @@ export async function catatHabituasi(input: unknown): Promise<ActionResult> {
     .eq("id", parsed.data.id)
     .select("id");
   if (error) return fail(mapDbError(error, DITOLAK));
-  if (!data || data.length === 0) return fail("Petugas tidak ditemukan atau di luar cakupan Anda.");
+  if (!data || data.length === 0) return fail("Petugas tidak ditemukan atau di luar wilayah kerja Anda.");
   segarkan();
   return success();
 }
@@ -145,7 +145,7 @@ export async function ubahKondisiInventaris(input: unknown): Promise<ActionResul
   if (!parsed.success) return zodFail(parsed.error);
   const { data, error } = await auth.supabase.from("inventaris_upt").update({ kondisi: parsed.data.kondisi, jumlah: parsed.data.jumlah }).eq("id", parsed.data.id).select("id");
   if (error) return fail(mapDbError(error, DITOLAK));
-  if (!data || data.length === 0) return fail("Barang tidak ditemukan atau di luar cakupan Anda.");
+  if (!data || data.length === 0) return fail("Barang tidak ditemukan atau di luar wilayah kerja Anda.");
   segarkan();
   return success();
 }
@@ -162,7 +162,7 @@ export async function hapusInduk(input: unknown): Promise<ActionResult> {
     : auth.supabase.from("inventaris_upt").delete().eq("id", id).select("id");
   const { data, error } = await q;
   if (error) return fail(mapDbError(error, DITOLAK));
-  if (!data || data.length === 0) return fail("Data tidak ditemukan atau di luar cakupan Anda.");
+  if (!data || data.length === 0) return fail("Data tidak ditemukan atau di luar wilayah kerja Anda.");
   segarkan();
   return success();
 }

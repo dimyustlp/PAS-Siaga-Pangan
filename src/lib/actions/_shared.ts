@@ -24,7 +24,7 @@ export function zodFail(error: ZodError) {
     const key = issue.path.join(".") || "_";
     (fieldErrors[key] ??= []).push(issue.message);
   }
-  return fail(error.issues[0]?.message ?? "Isian tidak valid.", fieldErrors);
+  return fail(error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.", fieldErrors);
 }
 
 export type ServerClient = Awaited<ReturnType<typeof createClient>>;

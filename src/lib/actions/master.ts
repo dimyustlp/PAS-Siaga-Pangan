@@ -54,7 +54,7 @@ export async function importInmates(input: unknown): Promise<ActionResult<{ dita
   if (auth.role === "administrator" && !kodeUpt) return fail("Pilih UPT tempat warga binaan ini.");
   const baris = teks.split(/\r?\n/).map((b) => b.trim()).filter(Boolean);
   if (baris.length === 0) return fail("Tempel minimal satu baris data.");
-  if (baris.length > 1000) return fail("Maksimal 1000 baris per impor.");
+  if (baris.length > 1000) return fail("Maksimal 1000 baris sekali masuk.");
 
   const valid: { nomor_registrasi: string; nama: string }[] = [];
   const salah: string[] = [];
