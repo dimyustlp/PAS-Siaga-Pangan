@@ -59,7 +59,7 @@ export default async function EvaluasiPage({ searchParams }: { searchParams: Pro
     <div className="mx-auto max-w-[1680px] space-y-6">
       <PageHeader
         title="Evaluasi uji coba"
-        description="Capaian indikator keberhasilan dari rencana proyek, dihitung langsung dari catatan sistem pada cakupan Anda."
+        description="Capaian indikator keberhasilan dari rencana proyek, dihitung langsung dari catatan sistem di wilayah kerja Anda."
         actions={<Button asChild size="sm" variant="outline"><a href={`/evaluasi/ekspor?dari=${dari}&sampai=${sampai}`}><Download className="h-4 w-4" aria-hidden />Unduh CSV</a></Button>}
       />
 
