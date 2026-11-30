@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { bacaTitikBebas } from "../geo.ts";
 
 // Validasi data persiapan: lokasi, warga binaan, kegiatan, sesi harian (peran Operator).
 
@@ -26,18 +27,12 @@ const tanggal = z
   }, "Tanggal tidak sesuai. Periksa lagi.");
 
 /**
- * Membaca titik koordinat yang ditempel dari Google Maps ("-6.2995, 106.5960" atau "-6,2995 106,5960").
+ * Membaca titik koordinat (angka desimal, tautan Google Maps, atau derajat-menit-detik).
  * Hanya menerima titik di wilayah Indonesia. Kosong = tidak diisi.
  */
 export function bacaTitik(v: string | undefined | null): { lat: number; lng: number } | null | "salah" {
-  const t = (v ?? "").trim();
-  if (!t) return null;
-  const angka = t.match(/-?\d+(?:[.,]\d+)?/g);
-  if (!angka || angka.length !== 2) return "salah";
-  // Koma desimal hanya bila pemisahnya spasi; "x, y" dianggap pemisah koma.
-  const [a, b] = angka.map((x) => Number(x.replace(",", ".")));
-  if (!(a >= -11 && a <= 7 && b >= 94 && b <= 142)) return "salah";
-  return { lat: Math.round(a * 1e6) / 1e6, lng: Math.round(b * 1e6) / 1e6 };
+  if (!(v ?? "").trim()) return null;
+  return bacaTitikBebas(v) ?? "salah";
 }
 
 export const POSISI_LOKASI = ["Dalam UPT", "Luar UPT"] as const;
