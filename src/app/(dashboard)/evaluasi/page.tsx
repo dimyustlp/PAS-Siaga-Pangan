@@ -77,7 +77,7 @@ export default async function EvaluasiPage({ searchParams }: { searchParams: Pro
             <StatCard icon={CalendarRange} nada="biru" nilai={indikator.total_sesi} label="sesi pada periode" />
             <StatCard icon={Play} nada="teal" nilai={indikator.sesi_dijalankan} label="sesi dijalankan" />
             <StatCard icon={CheckCheck} nada="hijau" nilai={indikator.sesi_ditutup} label="sesi ditutup" />
-            <StatCard icon={History} nada="kuning" nilai={`${indikator.entri_susulan}/${indikator.entri_total}`} label="entri susulan dari total" />
+            <StatCard icon={History} nada="kuning" nilai={`${indikator.entri_susulan}/${indikator.entri_total}`} label="catatan diisi belakangan dari total" />
           </section>
 
           <Card>
