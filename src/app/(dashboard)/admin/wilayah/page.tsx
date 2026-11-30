@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { createKanwil, createUpt, ubahTitikUpt, updateKanwilTautan } from "@/lib/actions/admin";
 import { createClient } from "@/lib/supabase/server";
 import { TabelCari } from "@/components/ui/tabel-cari";
+import { PilihTitikUpt } from "@/components/peta/pilih-titik-upt";
 
 export const metadata = { title: "UPT & Kanwil" };
 export const dynamic = "force-dynamic";
@@ -68,23 +69,11 @@ export default async function WilayahPage() {
       <Card>
         <CardHeader>
           <CardTitle>Perbarui titik peta UPT</CardTitle>
-          <CardDescription>Titik awal UPT masih perkiraan (pusat kabupaten/kota). Buka Google Maps, klik kanan gedung UPT, klik angka koordinatnya, lalu tempel di sini.</CardDescription>
+          <CardDescription>Sebagian besar titik UPT masih perkiraan (pusat kabupaten/kota). Pilih UPT, lalu klik tepat di kompleks UPT pada citra satelit, cari namanya, atau tempel koordinat/tautan Google Maps.</CardDescription>
         </CardHeader>
         <CardContent>
           <ActionForm action={ubahTitikUpt} submit="Simpan titik" success="Titik UPT diperbarui." fields={{ kode: { s: "kode" }, titik: { s: "titik" } }}>
-            <div className="grid gap-4 sm:grid-cols-[1.4fr_1fr]">
-              <Field label="UPT" htmlFor="t-upt">
-                <Select id="t-upt" name="kode" required defaultValue="">
-                  <option value="" disabled>Pilih UPT</option>
-                  {daftarKanwil.map((k) => (
-                    <optgroup key={k.id} label={k.wilayah ?? k.nama}>
-                      {daftarUpt.filter((u) => u.kanwil_id === k.id).map((u) => <option key={u.kode} value={u.kode}>{u.nama}{u.titik_perkiraan ? "" : " (sudah diverifikasi)"}</option>)}
-                    </optgroup>
-                  ))}
-                </Select>
-              </Field>
-              <Field label="Titik koordinat" htmlFor="t-titik"><Input id="t-titik" name="titik" required placeholder="-6.2995, 106.5960" inputMode="decimal" /></Field>
-            </div>
+            <PilihTitikUpt daftar={daftarUpt.map((u) => ({ kode: u.kode, nama: u.nama, grup: daftarKanwil.find((k) => k.id === u.kanwil_id)?.wilayah ?? daftarKanwil.find((k) => k.id === u.kanwil_id)?.nama ?? "Lainnya", lat: u.latitude != null ? Number(u.latitude) : null, lng: u.longitude != null ? Number(u.longitude) : null, perkiraan: !!u.titik_perkiraan }))} />
           </ActionForm>
         </CardContent>
       </Card>
