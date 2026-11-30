@@ -76,7 +76,7 @@ export function PetugasSesi({ sessionId, daftar, saran, terkunci }: { sessionId:
               <datalist id="pt-saran">{saran.map((n) => <option key={n} value={n} />)}</datalist>
             </Field>
             <Field label="NIP" htmlFor="pt-nip" hint="Boleh dikosongkan."><Input id="pt-nip" inputMode="numeric" value={nip} onChange={(e) => setNip(e.target.value)} /></Field>
-            <Field label="Seksi atau bagian" htmlFor="pt-seksi" hint="Mis. Seksi Giatja atau Bimker."><Input id="pt-seksi" value={seksi} onChange={(e) => setSeksi(e.target.value)} /></Field>
+            <Field label="Seksi atau bagian" htmlFor="pt-seksi" hint="Mis. Seksi Kegiatan Kerja atau pembimbing kerja."><Input id="pt-seksi" value={seksi} onChange={(e) => setSeksi(e.target.value)} /></Field>
           </div>
           {galat && <Alert tone="bahaya">{galat}</Alert>}
           <Button type="submit" disabled={pending} variant={kosong ? "default" : "outline"}>

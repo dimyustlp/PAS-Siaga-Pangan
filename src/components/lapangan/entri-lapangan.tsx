@@ -68,7 +68,7 @@ export function EntriLapangan(p: Props) {
       for (const h of res.data.hasil) {
         if (!h.client_id) continue;
         if (h.ok) terkirim.push(h.client_id);
-        else ditolak[h.client_id] = h.error ?? "Ditolak server.";
+        else ditolak[h.client_id] = h.error ?? "Ditolak sistem.";
       }
       hapusDariAntrean(localStorage, p.userId, terkirim);
       tandaiGalat(localStorage, p.userId, ditolak);
@@ -147,8 +147,8 @@ export function EntriLapangan(p: Props) {
     <div className="space-y-5">
       <Alert tone={p.status === "HIJAU" ? "sukses" : p.status === "KUNING" ? "waspada" : "bahaya"}>
         <p className="flex items-center gap-2 font-semibold">Status <StatusBadge status={p.status} /></p>
-        <p className="mt-1"><strong>Tindakan minimum:</strong> {panduan.minimum}</p>
-        <p className="mt-1 text-xs">Ketiadaan data tidak berarti keadaan aman. Tetap awasi langsung dan catat.</p>
+        <p className="mt-1"><strong>Yang harus dilakukan:</strong> {panduan.minimum}</p>
+        <p className="mt-1 text-xs">Tidak ada data bukan berarti aman. Tetap awasi langsung dan catat.</p>
       </Alert>
 
       <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -184,7 +184,7 @@ export function EntriLapangan(p: Props) {
       )}
 
       {p.tutup ? (
-        <Alert>Sesi ini sudah ditutup. Tidak ada entri baru yang bisa dicatat.</Alert>
+        <Alert>Sesi ini sudah ditutup. Tidak bisa menambah catatan baru.</Alert>
       ) : (
         <form onSubmit={simpan} className="space-y-4 rounded-lg border bg-card p-4">
           <Field label="Jenis catatan" htmlFor="jenis" hint={def.ringkas}>
@@ -222,7 +222,7 @@ export function EntriLapangan(p: Props) {
               </Field>
             );
           })}
-          <Field label="Waktu kejadian (WIB)" htmlFor="waktu" hint="Ubah bila mencatat susulan. Entri ditandai “susulan” otomatis bila terlambat dikirim.">
+          <Field label="Waktu kejadian (WIB)" htmlFor="waktu" hint="Ubah bila Anda mencatat kejadian yang sudah lewat. Catatan yang terlambat dikirim otomatis diberi tanda “susulan”.">
             <Input id="waktu" type="datetime-local" value={waktu} onChange={(e) => setWaktu(e.target.value)} required />
           </Field>
           <Field label="Foto (opsional)" htmlFor="foto">
@@ -236,7 +236,7 @@ export function EntriLapangan(p: Props) {
 
       {nominatif.length > 0 && (
         <details className="rounded-lg border bg-card p-3">
-          <summary className="cursor-pointer text-sm font-medium">Daftar nominatif ({nominatif.length} WB)</summary>
+          <summary className="cursor-pointer text-sm font-medium">Daftar WB yang ikut ({nominatif.length} orang)</summary>
           <ol className="mt-2 space-y-0.5 text-sm">
             {nominatif.map((n, i) => <li key={n.inmate_id}>{i + 1}. {n.nama} <span className="text-xs text-muted-foreground">{n.nomor_registrasi}</span></li>)}
           </ol>
