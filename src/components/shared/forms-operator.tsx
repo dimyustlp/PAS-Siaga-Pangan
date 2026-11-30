@@ -3,6 +3,7 @@ import { Field, Select, Textarea } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { createActivity, createSession, updateSession } from "@/lib/actions/sessions";
 import { createLocation, importInmates } from "@/lib/actions/master";
+import { PilihTitik } from "@/components/peta/pilih-titik";
 import type { Tables } from "@/lib/supabase/database.types";
 
 type Pengawal = { id: string; full_name: string; nip: string | null };
@@ -149,7 +150,7 @@ export function FormSesiUbah({ sesi, pengawal }: { sesi: Tables<"daily_sessions"
   );
 }
 
-export function FormLokasi({ kodeUpt }: { kodeUpt?: string }) {
+export function FormLokasi({ kodeUpt, pusat }: { kodeUpt?: string; pusat?: { lat: number; lng: number } | null }) {
   return (
     <ActionForm
       action={createLocation}
@@ -166,9 +167,6 @@ export function FormLokasi({ kodeUpt }: { kodeUpt?: string }) {
         <Field label="Letak lokasi" htmlFor="l-posisi" hint="Menentukan bentuk penanda di peta: lingkaran untuk di dalam UPT, belah ketupat untuk di luar UPT.">
           <Select id="l-posisi" name="posisi" defaultValue="Dalam UPT"><option>Dalam UPT</option><option>Luar UPT</option></Select>
         </Field>
-        <Field label="Titik koordinat" htmlFor="l-titik" hint="Wajib untuk lokasi di luar UPT. Di Google Maps, klik kanan titik lokasi lalu klik angka koordinatnya, kemudian tempel di sini.">
-          <Input id="l-titik" name="titik" placeholder="-6.2995, 106.5960" inputMode="decimal" />
-        </Field>
         <Field label="Kode (opsional)" htmlFor="l-kode"><Input id="l-kode" name="kode" /></Field>
         <Field label="Jenis lahan" htmlFor="l-jenis" hint="Mis. sawah, kebun, kolam, kandang."><Input id="l-jenis" name="jenis" maxLength={60} /></Field>
         <Field label="Status lahan" htmlFor="l-status">
@@ -180,6 +178,11 @@ export function FormLokasi({ kodeUpt }: { kodeUpt?: string }) {
         <Field label="Daya tampung WB" htmlFor="l-daya" hint="Jumlah WB paling banyak yang aman bekerja di lokasi ini."><Input id="l-daya" name="daya" type="number" min={0} /></Field>
         <Field label="Penanggung jawab lokasi" htmlFor="l-pj"><Input id="l-pj" name="pj" maxLength={150} /></Field>
         <Field label="Keterangan" htmlFor="l-ket"><Input id="l-ket" name="ket" /></Field>
+        <div className="space-y-1.5 sm:col-span-2">
+          <p className="text-sm font-medium">Titik lokasi di peta</p>
+          <p className="text-xs text-muted-foreground">Wajib untuk lokasi di luar UPT. Klik tepat di lahan pada citra satelit, pakai GPS saat berada di lokasi, cari nama tempat, atau tempel koordinat/tautan Google Maps.</p>
+          <PilihTitik name="titik" pusat={pusat} />
+        </div>
       </div>
     </ActionForm>
   );
