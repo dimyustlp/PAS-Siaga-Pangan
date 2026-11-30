@@ -42,7 +42,7 @@ export default async function DetailSesiPage({ params }: { params: Promise<{ ses
     <div className="mx-auto max-w-[1680px] space-y-6">
       <PageHeader
         title="Detail sesi"
-        description="Kondisi terkini, lini masa, dan catatan keputusan untuk satu sesi kegiatan."
+        description="Keadaan terbaru, urutan kejadian di lapangan, dan keputusan pimpinan untuk satu sesi kegiatan."
         actions={
           <>
             <RealtimeRefresh />
@@ -68,8 +68,8 @@ export default async function DetailSesiPage({ params }: { params: Promise<{ ses
       {berjalan && (
         <Card>
           <CardContent className="flex flex-wrap items-center gap-x-8 gap-y-2 p-5 text-sm">
-            <p>Pemeriksaan berkala berikut: <strong>{data.pemeriksaan.dueAt ? fmtJam(data.pemeriksaan.dueAt) : "-"}</strong> ({sisaWaktu(data.pemeriksaan.minutesLeft)})</p>
-            <p>WB keluar / dihitung terakhir / kembali: <strong className="tabular-nums">{data.ringkas.wbp_keluar ?? "-"} / {data.ringkas.wbp_terakhir_dihitung ?? "-"} / {data.ringkas.wbp_kembali ?? "-"}</strong></p>
+            <p>Penghitungan WB berikutnya: <strong>{data.pemeriksaan.dueAt ? fmtJam(data.pemeriksaan.dueAt) : "-"}</strong> ({sisaWaktu(data.pemeriksaan.minutesLeft)})</p>
+            <p>WB keluar / hitungan terakhir / sudah kembali: <strong className="tabular-nums">{data.ringkas.wbp_keluar ?? "-"} / {data.ringkas.wbp_terakhir_dihitung ?? "-"} / {data.ringkas.wbp_kembali ?? "-"}</strong></p>
           </CardContent>
         </Card>
       )}
@@ -94,7 +94,7 @@ export default async function DetailSesiPage({ params }: { params: Promise<{ ses
       {data.nominatif && (
         <Card>
           <CardHeader>
-            <CardTitle>Daftar nominatif ({data.nominatif.length} WB)</CardTitle>
+            <CardTitle>Daftar WB yang ikut ({data.nominatif.length} orang)</CardTitle>
             <CardDescription>Dibaca langsung dari data induk. Pemantau Kanwil dan Pusat hanya dapat melihat, tidak mengubah.</CardDescription>
           </CardHeader>
           <CardContent>
