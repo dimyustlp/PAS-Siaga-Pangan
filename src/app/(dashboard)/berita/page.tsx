@@ -3,10 +3,10 @@ import { ActionButton } from "@/components/shared/action-form";
 import { FormBerita } from "@/components/shared/form-berita";
 import { PilihUpt } from "@/components/shared/pilih-upt";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PageHeader, Pill } from "@/components/ui/form";
+import { PageHeader, Pill, Kosong } from "@/components/ui/form";
 import { hapusBerita } from "@/lib/actions/pangan";
 import { sembunyikanBeritaLuar } from "@/lib/actions/sdp";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Newspaper } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { ambilCakupan } from "@/lib/data/cakupan";
 import { fmtTanggal, hariIniWib } from "@/lib/format";
@@ -78,7 +78,7 @@ export default async function BeritaPage({ searchParams }: { searchParams: Promi
       )}
 
       {daftar.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-10 text-center text-sm text-muted-foreground">Belum ada berita{kategori ? ` pada kategori ${kategori}` : ""}.</p>
+        <Kosong ikon={Newspaper} judul={`Belum ada berita${kategori ? ` pada kategori ${kategori}` : ""}`} />
       ) : (
         <div className="space-y-4">
           {daftar.map((b) => (
