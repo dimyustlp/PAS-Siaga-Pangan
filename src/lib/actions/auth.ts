@@ -1,9 +1,11 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { loginSchema } from "@/lib/validations/auth";
 import { HOME, canAccess, safeNext, type Role } from "@/lib/rbac";
+import { ringkasPerangkat } from "@/lib/domain/perangkat";
 
 export type LoginState = { error?: string };
 
@@ -27,6 +29,14 @@ export async function signIn(_prev: LoginState, formData: FormData): Promise<Log
   if (!profile || !profile.is_active) {
     await supabase.auth.signOut();
     return { error: "Akun belum aktif atau belum terdaftar. Hubungi Administrator." };
+  }
+
+  // Catat login dan kirim pemberitahuan Telegram. Kegagalan di sini tidak menghalangi pengguna masuk.
+  try {
+    const ua = (await headers()).get("user-agent");
+    await supabase.rpc("catat_masuk", { p_perangkat: ringkasPerangkat(ua) });
+  } catch {
+    /* abaikan */
   }
 
   const role = profile.role as Role;
