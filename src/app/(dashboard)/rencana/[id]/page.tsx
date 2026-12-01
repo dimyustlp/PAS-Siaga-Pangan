@@ -66,9 +66,9 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
   return (
     <div className="mx-auto max-w-5xl space-y-5">
       <PageHeader
+        kembali={{ href: "/rencana", label: "Rencana kegiatan" }}
         title={r.kode_kegiatan ?? "Rencana kegiatan"}
         description={`${labelJenis(r.jenis_kegiatan, r.detail_kegiatan)} · ${r.lokasi_nama ?? "-"} · ${r.upt_nama ?? r.kode_upt}`}
-        actions={<Button asChild variant="outline" size="sm"><Link href="/rencana">Kembali ke daftar</Link></Button>}
       />
       {bisaUbah ? (
         <Alert>Lengkapi rincian per bagian, tambah sesi harian satu per satu, lalu tugaskan pengawalnya. Pengawal yang dipilih langsung melihat tugasnya di dasbor mereka; sesi baru bisa dimulai setelah Kepala Pengamanan menyatakan siap.</Alert>
