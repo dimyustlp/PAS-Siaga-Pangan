@@ -126,6 +126,8 @@ export const grupTelegramSchema = z
     minimal_status: z.enum(["HIJAU", "KUNING", "MERAH", "KRITIS"]).default("KUNING"),
     kirim_rekap: z.boolean().default(true),
     ikut_latihan: z.boolean().default(true),
+    kirim_masuk: z.boolean().default(true),
+    kirim_aktivitas: z.boolean().default(true),
   })
   .superRefine((v, ctx) => {
     if (v.tingkat === "UPT" && !v.kode_upt) ctx.addIssue({ code: "custom", path: ["kode_upt"], message: "Pilih UPT untuk grup tingkat UPT." });
@@ -133,3 +135,4 @@ export const grupTelegramSchema = z
   });
 export const idGrupSchema = z.object({ id: uuid });
 export const aktifGrupSchema = z.object({ id: uuid, aktif: z.boolean() });
+export const pilihanGrupSchema = z.object({ id: uuid, kirim_masuk: z.boolean().optional(), kirim_aktivitas: z.boolean().optional() });
