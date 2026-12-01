@@ -14,7 +14,7 @@ function pesan(error: { code?: string | null; message?: string | null }, cadanga
 const catatSchema = z.object({
   session_id: z.string().uuid(),
   nama: z.string().trim().min(3, "Tulis nama lengkap petugas (minimal 3 huruf).").max(120, "Nama terlalu panjang."),
-  nip: z.string().trim().max(30, "NIP terlalu panjang.").optional(),
+  nip: z.string().transform((v) => v.replace(/\D/g, "")).pipe(z.string().regex(/^[0-9]{18}$/, "NIP petugas wajib 18 angka.")),
   seksi: z.string().trim().max(120, "Nama seksi terlalu panjang.").optional(),
 });
 
@@ -27,7 +27,7 @@ export async function catatPetugas(input: unknown): Promise<ActionResult<{ id: s
   const { data, error } = await auth.supabase.rpc("catat_petugas_sesi", {
     p_session: p.data.session_id,
     p_nama: p.data.nama,
-    p_nip: p.data.nip || null,
+    p_nip: p.data.nip,
     p_seksi: p.data.seksi || null,
   });
   if (error) return fail(pesan(error, "Nama petugas belum bisa dicatat."));

@@ -180,12 +180,13 @@ export async function ubahPenugasan(input: unknown): Promise<ActionResult> {
     .object({
       session_id: z.string().uuid(),
       petugas_ids: z.array(z.string().uuid()).max(20, "Maksimal 20 pengawal."),
-      petugas_nama: z.array(z.string().trim().min(2).max(100)).max(20, "Maksimal 20 nama.").default([]),
+      petugas_nama: z.array(z.string().trim().min(3, "Tulis nama lengkap pengawal (minimal 3 huruf).").max(100)).max(20, "Maksimal 20 pengawal.").default([]),
+      petugas_nip: z.array(z.string().transform((v) => v.replace(/\D/g, "")).pipe(z.string().regex(/^[0-9]{18}$/, "NIP pengawal wajib 18 angka."))).max(20).default([]),
     })
-    .refine((v) => v.petugas_ids.length + v.petugas_nama.length >= 1, { message: "Pilih atau ketik minimal satu pengawal." })
+    .refine((v) => v.petugas_nama.length >= 1 && v.petugas_nama.length === v.petugas_nip.length, { message: "Isi minimal satu pengawal dengan nama lengkap dan NIP." })
     .safeParse(input);
   if (!p.success) return fail(p.error.issues[0]?.message ?? "Ada isian yang belum sesuai. Periksa lagi.");
-  const { error } = await auth.supabase.rpc("ubah_penugasan_sesi", { p_session: p.data.session_id, p_petugas: p.data.petugas_ids, p_nama: p.data.petugas_nama });
+  const { error } = await auth.supabase.rpc("ubah_penugasan_sesi", { p_session: p.data.session_id, p_petugas: p.data.petugas_ids, p_nama: p.data.petugas_nama, p_nip: p.data.petugas_nip });
   if (error) {
     const m = (error.message ?? "").trim();
     return fail(m && /^[A-Z]/.test(m) && !/violates|row-level security|permission denied/i.test(m) ? m : mapDbError(error, DITOLAK));
