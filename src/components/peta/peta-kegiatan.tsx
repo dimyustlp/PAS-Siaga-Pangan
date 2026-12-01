@@ -525,7 +525,7 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
                   </span>
                 </span>
                 {u.alarm > 0 && (
-                  <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-ink/[0.06] px-2 py-0.5 font-mono text-[0.625rem] text-foreground ring-1 ring-ink/10" title="Alarm gelang menunggu konfirmasi">
+                  <span className="mt-0.5 inline-flex items-center gap-1 rounded-full bg-ink/[0.06] px-2 py-0.5 font-mono text-[0.7rem] text-foreground ring-1 ring-ink/10" title="Alarm gelang menunggu konfirmasi">
                     <Bell className="h-3 w-3" aria-hidden />
                     {u.alarm}
                   </span>
@@ -635,11 +635,11 @@ export function PetaKegiatan({ upt, penanda, kanwil, fokus }: PetaProps) {
             <div className="flex h-full flex-col overflow-hidden rounded-[1.4rem] border border-border bg-white/96 shadow-[0_30px_60px_-30px_hsl(224_60%_30%/0.55)] backdrop-blur-xl">
               <div className="flex items-start gap-3 border-b border-ink/[0.06] p-4">
                 <div className="min-w-0 flex-1">
-                  <p className="text-[0.625rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">{terpilih.kanwilId ? namaKanwil.get(terpilih.kanwilId) : "Tanpa Kanwil"}</p>
+                  <p className="text-[0.7rem] font-medium uppercase tracking-[0.18em] text-muted-foreground">{terpilih.kanwilId ? namaKanwil.get(terpilih.kanwilId) : "Tanpa Kanwil"}</p>
                   <h2 className="mt-1 text-base font-semibold leading-snug tracking-tight">{terpilih.nama}</h2>
                   <p className="mt-0.5 text-xs text-muted-foreground">{[terpilih.jenis, terpilih.kab].filter(Boolean).join(" · ")}</p>
                 </div>
-                <button type="button" onClick={() => setPilihUpt(null)} aria-label="Tutup rincian" className="flex h-8 w-8 items-center justify-center rounded-full border border-border bg-white text-muted-foreground transition-colors hover:text-foreground">
+                <button type="button" onClick={() => setPilihUpt(null)} aria-label="Tutup rincian" className="flex h-10 w-10 items-center justify-center rounded-full border border-border bg-white text-muted-foreground transition-colors hover:text-foreground">
                   <X className="h-4 w-4" aria-hidden />
                 </button>
               </div>
