@@ -27,7 +27,7 @@ export default async function NotifikasiPage() {
     supabase.from("master_upt").select("kode,nama").order("nama").limit(1000),
   ]);
   const alamat = await longgar(supabase).from("pengaturan_aplikasi").select("app_url").maybeSingle();
-  const alamatSitus = ((alamat.data ?? null) as { app_url?: string } | null)?.app_url ?? "https://pas-siaga-pangan.vercel.app";
+  const alamatSitus = ((alamat.data ?? null) as { app_url?: string } | null)?.app_url ?? "https://pas-siagapangan.id";
   const status = (st.data ?? null) as Status | null;
   const latihan = set.data?.mode_latihan ?? false;
   const aktif = set.data?.telegram_aktif ?? false;
