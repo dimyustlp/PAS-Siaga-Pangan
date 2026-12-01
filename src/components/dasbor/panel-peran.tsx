@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CircleHelp, ClipboardCheck, FilePlus2, FileCheck2, Gavel, ListChecks, UserCog, Users } from "lucide-react";
+import { ArrowRight, CircleHelp, ClipboardCheck, FilePlus2, FileCheck2, Gavel, ListChecks, UserCog, Users, CheckCircle2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { perhatianSesi, type Overview } from "@/lib/domain/attention";
@@ -33,7 +33,7 @@ function Kotak({ judul, uraian, aksi, children, nada }: { judul: string; uraian?
 }
 
 function Daftar({ rows, kosong, href, tambahan }: { rows: Overview[]; kosong: string; href: (r: Overview) => string; tambahan?: (r: Overview) => ReactNode }) {
-  if (rows.length === 0) return <p className="rounded-xl border border-dashed p-4 text-center text-sm text-muted-foreground">{kosong}</p>;
+  if (rows.length === 0) return <p className="flex items-center justify-center gap-2 rounded-xl border border-dashed border-ink/15 bg-white/60 p-4 text-center text-sm text-muted-foreground"><CheckCircle2 className="h-4 w-4 shrink-0 text-status-hijau" aria-hidden />{kosong}</p>;
   return (
     <ul className="min-w-0 divide-y divide-border/60">
       {rows.slice(0, 6).map((r) => (
