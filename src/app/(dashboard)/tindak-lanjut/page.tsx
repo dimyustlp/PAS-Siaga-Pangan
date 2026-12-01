@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { AksiTindakLanjut } from "@/components/shared/followup-forms";
 import { RealtimeRefresh } from "@/components/shared/realtime-refresh";
-import { Alert, PageHeader, Pill } from "@/components/ui/form";
+import { Alert, PageHeader, Pill, Kosong } from "@/components/ui/form";
 import { requireUser } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { fmtWaktu } from "@/lib/format";
+import { CheckCircle2 } from "lucide-react";
 
 export const metadata = { title: "Tindak lanjut" };
 export const dynamic = "force-dynamic";
@@ -21,7 +22,7 @@ export default async function TindakLanjutPage() {
     <div className="mx-auto max-w-4xl space-y-6">
       <PageHeader title="Tindak lanjut" description="Semua tindak lanjut yang belum dicek, diurutkan dari batas waktu terdekat." actions={<RealtimeRefresh tabel={["follow_ups"]} />} />
       {error && <Alert tone="bahaya">Data belum bisa dibaca. Muat ulang halaman.</Alert>}
-      {daftar.length === 0 && !error && <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">Tidak ada tindak lanjut yang terbuka.</p>}
+      {daftar.length === 0 && !error && <Kosong ikon={CheckCircle2} judul="Tidak ada tindak lanjut yang terbuka">Semua tindak lanjut sudah dicek. Tindak lanjut baru muncul di sini saat Kepala Pengamanan atau pimpinan memberi arahan.</Kosong>}
       <ul className="space-y-4">
         {daftar.map((f) => {
           const lewat = f.status !== "Selesai" && Date.parse(f.tenggat) < now;
