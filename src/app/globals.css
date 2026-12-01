@@ -516,3 +516,61 @@ main details > summary:hover { color: #2D6A4F; }
   border-style: dashed;
   opacity: 0.8;
 }
+
+/* ===== Formulir: tanda wajib otomatis dan isian salah ===== */
+.isian:has(> :is(input, select, textarea):required, > * :is(input, select, textarea):required) > label::after {
+  content: " *";
+  color: hsl(0 72% 45%);
+  font-weight: 600;
+}
+.isian:has(input[type="checkbox"]:required) > label::after { content: none; }
+:is(input, select, textarea):user-invalid,
+.isian[data-galat] :is(input, select, textarea) {
+  border-color: hsl(0 72% 50%);
+  box-shadow: 0 0 0 3px hsl(0 72% 50% / 0.12);
+}
+
+/* ===== Tabel lebar di HP: bayangan tepi sebagai tanda bisa digeser ===== */
+.overflow-x-auto:has(> table),
+.overflow-auto:has(> table) {
+  background:
+    linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left center / 2.5rem 100% no-repeat local,
+    linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right center / 2.5rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, rgba(27, 67, 50, 0.16), transparent) left center / 0.9rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, rgba(27, 67, 50, 0.16), transparent) right center / 0.9rem 100% no-repeat scroll;
+  background-color: #fff;
+  -webkit-overflow-scrolling: touch;
+}
+.overflow-x-auto:has(> table) > table,
+.overflow-auto:has(> table) > table { background: transparent; }
+
+/* ===== Kotak tanya (pengganti confirm bawaan) ===== */
+.kotak-tanya::backdrop {
+  background: rgba(9, 16, 30, 0.45);
+  backdrop-filter: blur(2px);
+}
+.kotak-tanya[open] { animation: masuk 0.28s var(--ease-lembut) both; }
+
+/* ===== Tautan lewati ke isi utama (papan ketik) ===== */
+.lewati {
+  position: fixed;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 100;
+  transform: translateY(-160%);
+  border-radius: 0.75rem;
+  background: #1b4332;
+  color: #fff;
+  padding: 0.6rem 1rem;
+  font-weight: 600;
+  transition: transform 0.2s var(--ease-lembut);
+}
+.lewati:focus { transform: translateY(0); }
+
+/* ===== Bilah navigasi bawah (HP) ===== */
+.nav-bawah {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@media print {
+  .nav-bawah, .lewati { display: none !important; }
+}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, Geist, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
+import { KonfirmasiHost } from "@/components/ui/konfirmasi";
 
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta", display: "swap" });
 const inter = Geist({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
@@ -25,7 +26,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${jakarta.variable} ${inter.variable} ${plex.variable}`}>
-      <body className="min-h-screen">{children}</body>
+      <body className="min-h-screen">
+        {children}
+        <KonfirmasiHost />
+      </body>
     </html>
   );
 }
