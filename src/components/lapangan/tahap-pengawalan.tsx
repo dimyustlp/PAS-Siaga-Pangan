@@ -11,6 +11,7 @@ import { hapusLampiran, selesaikanTahap } from "@/lib/actions/tahap";
 import { bangunIsian, butirKurang, fmtUkuran, TAHAP, type Butir } from "@/lib/domain/tahap";
 import { unggahLampiran } from "@/lib/unggah-tahap";
 import { cn } from "@/lib/utils";
+import { konfirmasi } from "@/components/ui/konfirmasi";
 
 export type LampiranRingkas = {
   id: string;
@@ -99,7 +100,7 @@ function KotakButir({
   }
 
   async function buang(id: string) {
-    if (!window.confirm("Hapus lampiran ini?")) return;
+    if (!(await konfirmasi("Hapus lampiran ini? Berkas yang dihapus tidak bisa dikembalikan.", { bahaya: true }))) return;
     setHapus(id);
     const r = await hapusLampiran({ id, session_id: sessionId });
     setHapus(null);
@@ -130,10 +131,10 @@ function KotakButir({
             foto ? (
               <li key={l.id} className="relative overflow-hidden rounded-lg border bg-white">
                 <img src={`/lampiran/${l.id}`} alt={l.nama_berkas} loading="lazy" className="aspect-square w-full object-cover" />
-                <span className="absolute inset-x-0 bottom-0 bg-black/60 px-1 py-0.5 text-[0.5625rem] leading-tight text-white">{jamDetik(l.waktu_sistem)}</span>
+                <span className="absolute inset-x-0 bottom-0 bg-black/60 px-1 py-0.5 text-[0.7rem] leading-tight text-white">{jamDetik(l.waktu_sistem)}</span>
                 {!terkunci && (
-                  <button type="button" onClick={() => buang(l.id)} disabled={hapus === l.id} aria-label="Hapus foto" className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-status-merah shadow">
-                    {hapus === l.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden /> : <Trash2 className="h-3.5 w-3.5" aria-hidden />}
+                  <button type="button" onClick={() => buang(l.id)} disabled={hapus === l.id} aria-label={`Hapus foto ${l.nama_berkas}`} className="absolute right-1 top-1 flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-status-merah shadow active:scale-95">
+                    {hapus === l.id ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Trash2 className="h-4 w-4" aria-hidden />}
                   </button>
                 )}
               </li>
@@ -143,7 +144,7 @@ function KotakButir({
                 <a href={`/lampiran/${l.id}`} target="_blank" rel="noreferrer" className="min-w-0 flex-1 truncate font-medium text-primary hover:underline">{l.nama_berkas}</a>
                 <span className="shrink-0 text-muted-foreground">{fmtUkuran(l.ukuran_byte)} · {jamDetik(l.waktu_sistem)}</span>
                 {!terkunci && (
-                  <button type="button" onClick={() => buang(l.id)} aria-label="Hapus berkas" className="text-status-merah">
+                  <button type="button" onClick={() => buang(l.id)} aria-label={`Hapus berkas ${l.nama_berkas}`} className="-m-2 flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-status-merah hover:bg-destructive/10">
                     <Trash2 className="h-3.5 w-3.5" aria-hidden />
                   </button>
                 )}
@@ -156,7 +157,7 @@ function KotakButir({
       {antre.map((a) => (
         <div key={a.nama} className="mt-2 text-xs">
           <p className="truncate text-muted-foreground">Mengunggah {a.nama}… {a.persen}%</p>
-          <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-brand transition-[width]" style={{ width: `${a.persen}%` }} /></div>
+          <div role="progressbar" aria-label={`Mengunggah ${a.nama}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={a.persen} className="mt-1 h-1.5 overflow-hidden rounded-full bg-secondary"><div className="h-full bg-brand transition-[width]" style={{ width: `${a.persen}%` }} /></div>
         </div>
       ))}
 
@@ -239,7 +240,7 @@ export function TahapPengawalan(p: Props) {
                 disabled={!s && !kini}
                 aria-current={dilihat === t.no ? "step" : undefined}
                 className={cn(
-                  "flex w-full flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center text-[0.6562rem] font-medium leading-tight transition-colors",
+                  "flex w-full flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center text-[0.7rem] font-medium leading-tight transition-colors",
                   s ? "border-status-hijau/40 bg-status-hijau/10 text-[hsl(152_70%_22%)]" : kini ? "border-gold bg-[hsl(44_90%_60%/0.14)] text-foreground" : "border-border bg-white/70 text-muted-foreground",
                   dilihat === t.no && "ring-2 ring-primary/40"
                 )}
