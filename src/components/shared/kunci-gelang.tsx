@@ -5,6 +5,7 @@ import { Copy, KeyRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/form";
 import { buatKunciGelang } from "@/lib/actions/gelang";
+import { konfirmasi } from "@/components/ui/konfirmasi";
 
 /** Membuat kunci penerima. Kunci hanya tampil di layar ini sekali, setelah itu tidak bisa dilihat lagi. */
 export function KunciGelang({ sudahAda, alamat }: { sudahAda: boolean; alamat: string }) {
@@ -31,8 +32,8 @@ export function KunciGelang({ sudahAda, alamat }: { sudahAda: boolean; alamat: s
         type="button"
         disabled={pending}
         variant={sudahAda ? "outline" : "default"}
-        onClick={() => {
-          if (sudahAda && !window.confirm("Kunci lama langsung tidak berlaku, dan notifikasi di sistem gelang harus diganti dengan kunci baru. Lanjutkan?")) return;
+        onClick={async () => {
+          if (sudahAda && !(await konfirmasi("Kunci lama langsung tidak berlaku, dan notifikasi di sistem gelang harus diganti dengan kunci baru. Lanjutkan?", { bahaya: true }))) return;
           setGalat(null);
           start(async () => {
             const res = await buatKunciGelang();

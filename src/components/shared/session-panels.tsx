@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { AlertTriangle, Clock } from "lucide-react";
+import { AlertTriangle, CalendarX2, Clock } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, Pill } from "@/components/ui/form";
+import { Alert, Pill, Kosong } from "@/components/ui/form";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { describeLog } from "@/lib/domain/describe";
 import { perhatianSesi, type Overview } from "@/lib/domain/attention";
@@ -31,7 +31,7 @@ export function FasePill({ fase }: { fase: string | null }) {
 /** Tabel ringkasan semua sesi pada dasbor. Setiap baris menautkan ke detail sesi. */
 export function SesiTabel({ rows, now, tampilkanUpt }: { rows: Overview[]; now: Date; tampilkanUpt: boolean }) {
   if (rows.length === 0) {
-    return <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">Belum ada sesi di wilayah kerja Anda.</p>;
+    return <Kosong ikon={CalendarX2} judul="Belum ada sesi di wilayah kerja Anda">Sesi muncul di sini setelah Operator UPT membuat rencana kegiatan dan sesi hariannya.</Kosong>;
   }
   return (
     <div className="overflow-x-auto rounded-xl border border-border/70 bg-card shadow-soft">

@@ -34,7 +34,7 @@ export function PratinjauKop({ baris, alamat }: { baris: string[]; alamat: strin
           {baris.map((b, i) => (
             <p key={i} className={i === baris.length - 1 ? "text-[0.9375rem] font-bold" : "text-[0.8125rem] font-bold"}>{b}</p>
           ))}
-          {alamat && <p className="mt-1 text-[0.625rem]">{alamat}</p>}
+          {alamat && <p className="mt-1 text-[0.7rem]">{alamat}</p>}
         </div>
         <img src="/logo-pemasyarakatan.png" alt="" className="h-10 w-auto shrink-0 object-contain sm:h-16" />
       </div>

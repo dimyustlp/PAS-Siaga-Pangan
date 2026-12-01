@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/form";
+import { konfirmasi } from "@/components/ui/konfirmasi";
 import type { ActionResult } from "@/lib/actions/_shared";
 import { buatMasukan, type Spec } from "@/lib/form";
 import { cn } from "@/lib/utils";
@@ -46,11 +47,19 @@ export function ActionForm<T>({
   const [pending, start] = React.useTransition();
   const [galat, setGalat] = React.useState<string | null>(null);
   const [ok, setOk] = React.useState(false);
+  const kotakGalat = React.useRef<HTMLDivElement>(null);
 
-  function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+  // Pesan berhasil hilang sendiri setelah beberapa detik agar tidak menumpuk.
+  React.useEffect(() => {
+    if (!ok) return;
+    const t = window.setTimeout(() => setOk(false), 6000);
+    return () => window.clearTimeout(t);
+  }, [ok]);
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const form = e.currentTarget;
-    if (confirm && !window.confirm(confirm)) return;
+    if (confirm && !(await konfirmasi(confirm))) return;
     const fd = new FormData(form);
     setGalat(null);
     setOk(false);
@@ -58,6 +67,11 @@ export function ActionForm<T>({
       const res = await action(build ? build(fd) : buatMasukan(fd, fields ?? {}));
       if (!res.ok) {
         setGalat(res.error);
+        // Bawa perhatian ke pesan galat (penting di HP: pesan bisa di luar layar).
+        window.setTimeout(() => {
+          kotakGalat.current?.scrollIntoView({ block: "center", behavior: "smooth" });
+          kotakGalat.current?.focus({ preventScroll: true });
+        }, 30);
         return;
       }
       setOk(true);
@@ -68,11 +82,13 @@ export function ActionForm<T>({
   }
 
   return (
-    <form onSubmit={onSubmit} className={cn("space-y-4", className)}>
+    <form onSubmit={onSubmit} onInput={() => ok && setOk(false)} aria-busy={pending || undefined} className={cn("space-y-4", className)}>
       {children}
-      {galat && <Alert tone="bahaya">{galat}</Alert>}
-      {ok && !galat && <Alert tone="sukses">{success}</Alert>}
-      <Button type="submit" variant={variant} disabled={pending || disabled}>
+      <div ref={kotakGalat} tabIndex={-1} className="outline-none" aria-live="polite">
+        {galat && <Alert tone="bahaya">{galat}</Alert>}
+        {ok && !galat && <Alert tone="sukses">{success}</Alert>}
+      </div>
+      <Button type="submit" variant={variant} disabled={disabled} memuat={pending}>
         {pending ? "Memproses…" : submit}
       </Button>
     </form>
@@ -104,9 +120,9 @@ export function ActionButton<T>({
         type="button"
         variant={variant}
         size={size}
-        disabled={pending}
-        onClick={() => {
-          if (confirm && !window.confirm(confirm)) return;
+        memuat={pending}
+        onClick={async () => {
+          if (confirm && !(await konfirmasi(confirm))) return;
           setGalat(null);
           start(async () => {
             const res = await action(input);
@@ -117,7 +133,7 @@ export function ActionButton<T>({
       >
         {pending ? "Memproses…" : label}
       </Button>
-      {galat && <Alert tone="bahaya">{galat}</Alert>}
+      <div aria-live="polite">{galat && <Alert tone="bahaya">{galat}</Alert>}</div>
     </div>
   );
 }
