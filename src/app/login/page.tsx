@@ -86,7 +86,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
         <dl className="relative flex gap-10">
           {[["Kantor wilayah", "33"], ["UPT terpantau", "611"], ["Tahap pengawalan", "4"]].map(([k, v]) => (
             <div key={k}>
-              <dt className="font-mono text-[0.65rem] font-medium uppercase tracking-[0.16em] text-[#95D5B2]">{k}</dt>
+              <dt className="font-mono text-[0.7rem] font-medium uppercase tracking-[0.16em] text-[#95D5B2]">{k}</dt>
               <dd className="mt-1 text-3xl font-bold tabular-nums">{v}</dd>
             </div>
           ))}
@@ -114,7 +114,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             <LoginForm next={next} />
           </div>
           <p className="mt-5 text-center text-xs text-muted-foreground">Lupa kata sandi? Hubungi pengelola akun di Kanwil atau Pusat.</p>
-          <p className="mt-2 text-center font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">Seluruh aktivitas tercatat dalam jejak audit</p>
+          <p className="mt-2 text-center font-mono text-[0.7rem] uppercase tracking-[0.14em] text-muted-foreground">Seluruh aktivitas tercatat dalam jejak audit</p>
         </div>
       </section>
     </main>
