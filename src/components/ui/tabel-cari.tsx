@@ -43,10 +43,10 @@ export function TabelCari({ children, ...props }: React.TableHTMLAttributes<HTML
             <Search className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
             <input value={kata} onChange={(e) => setKata(e.target.value)} placeholder="Cari di tabel ini…" className="w-full bg-transparent text-sm outline-none" aria-label="Cari di tabel" />
             {kata && (
-              <button type="button" onClick={() => setKata("")} aria-label="Hapus pencarian" className="text-muted-foreground"><X className="h-4 w-4" aria-hidden /></button>
+              <button type="button" onClick={() => setKata("")} aria-label="Hapus pencarian" className="-my-1 flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground hover:bg-secondary"><X className="h-4 w-4" aria-hidden /></button>
             )}
           </label>
-          <span className="text-xs text-muted-foreground">{kata ? `${jumlah.tampil} dari ${jumlah.semua} baris` : `${jumlah.semua} baris`}</span>
+          <span className="text-xs text-muted-foreground" aria-live="polite">{kata ? `${jumlah.tampil} dari ${jumlah.semua} baris` : `${jumlah.semua} baris`}</span>
         </div>
       )}
       <table ref={tabel} {...props}>{children}</table>
