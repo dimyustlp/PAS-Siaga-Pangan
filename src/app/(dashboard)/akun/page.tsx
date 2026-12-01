@@ -3,7 +3,7 @@ import { UserCheck, UserX, Users } from "lucide-react";
 import { ActionButton, ActionForm } from "@/components/shared/action-form";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Alert, Field, PageHeader, Pill, Select } from "@/components/ui/form";
+import { Alert, Field, PageHeader, Pill, Select, Kosong } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { StatCard } from "@/components/ui/stat-card";
 import { aturSandi, buatAkun, ubahAkun } from "@/lib/actions/akun";
@@ -173,7 +173,7 @@ export default async function AkunPage({ searchParams }: { searchParams: Promise
           );
         })}
       </ul>
-      {daftar.length === 0 && !akunRes.error && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Tidak ada akun pada saringan ini.</p>}
+      {daftar.length === 0 && !akunRes.error && <Kosong ikon={Users} judul="Tidak ada akun pada saringan ini">Kosongkan saringan atau ubah kata pencarian.</Kosong>}
     </div>
   );
 }
