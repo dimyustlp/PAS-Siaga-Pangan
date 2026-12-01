@@ -11,6 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { RincianEditor } from "@/components/rencana/rincian-editor";
 import { ambilSaranNamaPengawal } from "@/lib/data/saran-pengawal";
+import { pasanganPengawal } from "@/components/shared/nama-pengawal-manual";
 import { PenugasanSesi } from "@/components/rencana/penugasan-sesi";
 import { FormSesiMudah } from "@/components/shared/form-kegiatan";
 import { labelJenis } from "@/lib/domain/jenis-kegiatan";
@@ -35,7 +36,7 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
   const [{ data: r }, { data: a }, { data: sesi }, { data: ov }, { data: pengawal }] = await Promise.all([
     supabase.from("v_rencana_kegiatan").select("*").eq("activity_id", id).maybeSingle(),
     supabase.from("activities").select("batas_area,rute,titik_komunikasi,akses_warga,komoditas,tahap_pekerjaan,mitra,pendamping_teknis,jam_kegiatan,jam_kembali").eq("id", id).maybeSingle(),
-    supabase.from("daily_sessions").select("id,tanggal_sesi,jumlah_narapidana,status_kesiapan,petugas_ids,petugas_nama,dokumen_surat_perintah,dokumen_rencana_pengamanan").eq("activity_id", id).order("tanggal_sesi", { ascending: false }),
+    supabase.from("daily_sessions").select("id,tanggal_sesi,jumlah_narapidana,status_kesiapan,petugas_ids,petugas_nama,petugas_nip,dokumen_surat_perintah,dokumen_rencana_pengamanan").eq("activity_id", id).order("tanggal_sesi", { ascending: false }),
     supabase.from("v_session_overview").select("session_id,fase,status_keamanan").eq("activity_id", id),
     user.role === "operator" ? supabase.from("profiles").select("id,full_name,nip").eq("role", "pengawal").eq("is_active", true).order("full_name") : Promise.resolve({ data: [] as { id: string; full_name: string; nip: string | null }[] }),
   ]);
@@ -140,9 +141,9 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
                     </td>
                     <td className="px-3 py-3">
                       {bisaUbah ? (
-                        <PenugasanSesi sessionId={s.id} awal={s.petugas_ids ?? []} awalNama={s.petugas_nama ?? []} pengawal={daftarPengawal} saranNama={saranNama} />
+                        <PenugasanSesi sessionId={s.id} awal={s.petugas_ids ?? []} awalPengawal={pasanganPengawal(s.petugas_nama, s.petugas_nip)} pengawal={daftarPengawal} saranNama={saranNama} />
                       ) : (
-                        <span className="text-sm">{(s.petugas_ids ?? []).length + (s.petugas_nama ?? []).length === 0 ? "Belum ditugaskan" : [...(s.petugas_ids ?? []).map((pid) => namaPetugas.get(pid) ?? "Pengawal"), ...(s.petugas_nama ?? [])].join(", ")}</span>
+                        <span className="text-sm">{(s.petugas_nama ?? []).length > 0 ? pasanganPengawal(s.petugas_nama, s.petugas_nip).map((p) => (p.nip ? `${p.nama} (NIP ${p.nip})` : p.nama)).join(", ") : (s.petugas_ids ?? []).length > 0 ? (s.petugas_ids ?? []).map((pid) => namaPetugas.get(pid) ?? "Pengawal").join(", ") : "Belum ditugaskan"}</span>
                       )}
                     </td>
                     <td className="px-3 py-3">
