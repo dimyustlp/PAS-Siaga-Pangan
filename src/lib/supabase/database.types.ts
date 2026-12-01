@@ -790,6 +790,8 @@ export type Database = {
           id: string
           ikut_latihan: boolean
           kanwil_id: string | null
+          kirim_aktivitas: boolean
+          kirim_masuk: boolean
           kirim_rekap: boolean
           kode_upt: string | null
           minimal_status: Database["public"]["Enums"]["security_status"]
@@ -803,6 +805,8 @@ export type Database = {
           id?: string
           ikut_latihan?: boolean
           kanwil_id?: string | null
+          kirim_aktivitas?: boolean
+          kirim_masuk?: boolean
           kirim_rekap?: boolean
           kode_upt?: string | null
           minimal_status?: Database["public"]["Enums"]["security_status"]
@@ -816,6 +820,8 @@ export type Database = {
           id?: string
           ikut_latihan?: boolean
           kanwil_id?: string | null
+          kirim_aktivitas?: boolean
+          kirim_masuk?: boolean
           kirim_rekap?: boolean
           kode_upt?: string | null
           minimal_status?: Database["public"]["Enums"]["security_status"]
@@ -2316,6 +2322,7 @@ export type Database = {
       }
     }
     Functions: {
+      catat_masuk: { Args: { p_perangkat?: string }; Returns: undefined }
       admin_atur_drive: {
         Args: {
           p_aktif: boolean | null
