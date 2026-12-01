@@ -63,6 +63,8 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
   const pengawal = peran === "pengawal";
   const kaUpt = peran === "ka_upt";
   const bisaRevisi = operator && !tutup;
+  // Berkas yang belum ada boleh dilengkapi kapan saja (dicatat sebagai susulan setelah tahap persiapan).
+  const bisaSusulan = (operator || peran === "administrator") && !tutup;
   const bisaUbahPersiapan = operator && !tutup && ["Menunggu", "Perbaiki Dulu", "Ditunda"].includes(sesi.status_kesiapan);
   const bisaCatat = !tutup && (operator || kepala || (pengawal && mulai));
   const bisaPerubahan = !tutup && (operator || kepala);
@@ -218,12 +220,13 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
                   {b && !b.berlaku && b.alasan_tb && <p className="text-xs text-muted-foreground">Alasan: {b.alasan_tb}</p>}
                   {b?.nomor && <p className="text-xs text-muted-foreground">Nomor atau keterangan: {b.nomor}</p>}
                   {d.otomatis === "rencana_pengamanan" || d.otomatis === "surat_perintah" ? (
-                    auto ? <p className="text-sm"><a className="text-primary hover:underline" target="_blank" rel="noreferrer" href={`/dokumen/${sessionId}/${d.otomatis}`}>Buka berkas</a></p> : <p className="text-xs text-muted-foreground">Diunggah operator pada halaman Kegiatan.</p>
+                    auto ? <p className="text-sm"><a className="text-primary hover:underline" target="_blank" rel="noreferrer" href={`/dokumen/${sessionId}/${d.otomatis}`}>Buka berkas</a></p> : <p className="text-xs text-muted-foreground">Belum ada. Unggah di halaman Kegiatan atau lewat tombol &ldquo;Lengkapi dokumen&rdquo; di Rencana kegiatan.</p>
                   ) : d.otomatis === null || d.otomatis === undefined ? (
                     <div className="mb-2 space-y-1">
                       {b?.storage_path ? (
                         <p className="flex flex-wrap items-center gap-3 text-sm">
                           <a className="text-primary hover:underline" target="_blank" rel="noreferrer" href={`/dokumen/${sessionId}/wajib/${d.kode}`}>Buka berkas{b.nama_berkas ? `: ${b.nama_berkas}` : ""}</a>
+                          {b.susulan_at && <span className="text-xs text-muted-foreground">diunggah susulan {fmtWaktu(b.susulan_at)}</span>}
                           {bisaUbahPersiapan && <ActionButton action={hapusLampiranDokumenWajib} input={{ session_id: sessionId, kode: d.kode }} label="Hapus berkas" confirm="Hapus berkas dokumen ini?" />}
                         </p>
                       ) : null}
@@ -243,7 +246,7 @@ export async function PanelKendali({ sessionId, peran }: { sessionId: string; pe
                         </div>
                       )}
                       {b?.rev_status === "ditolak" && <p className="text-sm text-status-merah">Revisi terakhir ditolak Kepala UPT{b.rev_catatan ? `: ${b.rev_catatan}` : "."} Berkas lama tetap berlaku.</p>}
-                      {bisaRevisi && b?.berlaku && (b.storage_path ? b.rev_status !== "menunggu" : bisaUbahPersiapan) && <UnggahDokumenWajib sessionId={sessionId} kode={d.kode} ada={!!b.storage_path} />}
+                      {b?.berlaku && (b.storage_path ? bisaRevisi && b.rev_status !== "menunggu" : bisaSusulan) && <UnggahDokumenWajib sessionId={sessionId} kode={d.kode} ada={!!b.storage_path} susulan={!b.storage_path && !bisaUbahPersiapan} />}
                     </div>
                   ) : null}
                   {bisaUbahPersiapan && b && auto === null && (

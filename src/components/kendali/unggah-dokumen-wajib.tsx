@@ -8,7 +8,7 @@ import { unggah } from "@/components/shared/upload-field";
 import { lampirkanDokumenWajib } from "@/lib/actions/kendali";
 
 /** Unggah berkas untuk satu dokumen wajib (a sampai m), lalu tautkan ke sesi. */
-export function UnggahDokumenWajib({ sessionId, kode, ada }: { sessionId: string; kode: string; ada: boolean }) {
+export function UnggahDokumenWajib({ sessionId, kode, ada, susulan = false }: { sessionId: string; kode: string; ada: boolean; susulan?: boolean }) {
   const router = useRouter();
   const [proses, setProses] = React.useState(false);
   const [galat, setGalat] = React.useState<string | null>(null);
@@ -34,7 +34,7 @@ export function UnggahDokumenWajib({ sessionId, kode, ada }: { sessionId: string
 
   return (
     <div className="space-y-1">
-      <label className="text-xs text-muted-foreground" htmlFor={`uw-${kode}`}>{ada ? "Usulkan revisi berkas (menunggu persetujuan Kepala UPT)" : "Unggah berkas"} (PDF, JPG, PNG, atau DOCX, maksimal 20 MB)</label>
+      <label className="text-xs text-muted-foreground" htmlFor={`uw-${kode}`}>{ada ? "Usulkan revisi berkas (menunggu persetujuan Kepala UPT)" : susulan ? "Unggah susulan pindaian dokumen asli" : "Unggah berkas"} (PDF, JPG, PNG, atau DOCX, maksimal 20 MB)</label>
       <Input id={`uw-${kode}`} type="file" accept=".pdf,.jpg,.jpeg,.png,.docx" onChange={onChange} disabled={proses} />
       {proses && <p className="text-xs text-muted-foreground">Mengunggah…</p>}
       {galat && <Alert tone="bahaya">{galat}</Alert>}
