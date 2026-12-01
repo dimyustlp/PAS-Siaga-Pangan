@@ -41,6 +41,7 @@ export default async function DetailSesiPage({ params }: { params: Promise<{ ses
   return (
     <div className="mx-auto max-w-[1680px] space-y-6">
       <PageHeader
+        kembali={{ href: "/", label: "Dasbor" }}
         title="Detail sesi"
         description="Keadaan terbaru, urutan kejadian di lapangan, dan keputusan pimpinan untuk satu sesi kegiatan."
         actions={
