@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarClock, CheckCircle2, ChevronRight, ClipboardList, Hourglass, Play } from "lucide-react";
 import { AksiTindakLanjut } from "@/components/shared/followup-forms";
 import { Card } from "@/components/ui/card";
-import { Alert, Pill } from "@/components/ui/form";
+import { Alert, Pill, Kosong } from "@/components/ui/form";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { FasePill } from "@/components/shared/session-panels";
 import { requireUser } from "@/lib/auth";
@@ -71,7 +71,7 @@ export default async function LapanganPage() {
 
       {sesi.error && <Alert tone="bahaya">Data belum bisa dibaca. Coba muat ulang halaman.</Alert>}
       {daftar.length === 0 && !sesi.error && (
-        <p className="rounded-2xl border border-dashed p-8 text-center text-sm text-muted-foreground">Belum ada tugas untuk akun ini. Operator UPT akan menugaskan Anda pada sesi kegiatan; tugas muncul di sini begitu ditugaskan.</p>
+        <Kosong ikon={ClipboardList} judul="Belum ada tugas untuk akun ini" aksi={<Link href="/lapangan/alur" className="text-sm font-semibold text-primary hover:underline">Pelajari alur kerja pengawalan</Link>}>Operator UPT akan menugaskan Anda pada sesi kegiatan. Tugas muncul di sini begitu ditugaskan.</Kosong>
       )}
 
       {daftar.length > 0 && (
