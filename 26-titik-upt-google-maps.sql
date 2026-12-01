@@ -1,6 +1,6 @@
 -- 26: titik koordinat seluruh UPT dicocokkan satu per satu dengan Google Maps (1 Desember 2026)
 -- 610 UPT memakai titik dari Google Maps (titik_perkiraan = false).
--- Bapas Kelas II Waikabubak tidak terdaftar di Google Maps: titik dipindah ke pusat kota Waikabubak, tetap ditandai perkiraan.
+-- Bapas Kelas II Waikabubak: titik dari tautan Google Maps yang diberikan pengguna (Kantor Balai Pemasyarakatan Waikabubak).
 update public.master_upt m
    set latitude = v.lat, longitude = v.lng, titik_perkiraan = false
   from (values
@@ -618,5 +618,5 @@ update public.master_upt m
  where m.kode = v.kode;
 
 update public.master_upt
-   set latitude = -9.6437, longitude = 119.4135, titik_perkiraan = true
+   set latitude = -9.6146062, longitude = 119.374617, titik_perkiraan = false
  where kode = 'BPWAIKABUBAK';
