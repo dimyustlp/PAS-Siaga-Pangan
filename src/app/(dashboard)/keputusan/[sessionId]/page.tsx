@@ -49,6 +49,7 @@ export default async function KeputusanSesiPage({ params }: { params: Promise<{ 
   return (
     <div className="mx-auto max-w-[1680px] space-y-6">
       <PageHeader
+        kembali={{ href: "/keputusan", label: "Daftar keputusan" }}
         title="Keputusan sesi"
         actions={<><RealtimeRefresh />{data.sesi.pakai_gelang_monitor && <TautanGelang />}<Button asChild size="sm" variant="outline"><Link href={`/sesi/${sessionId}/kendali`}>Kendali sesi</Link></Button><Button asChild size="sm" variant="outline"><Link href={`/sesi/${sessionId}`}>Detail & laporan</Link></Button></>}
       />
