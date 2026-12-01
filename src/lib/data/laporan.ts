@@ -101,8 +101,12 @@ export async function ambilDataLaporan(sessionId: string): Promise<DataLaporan |
     keputusanMulai: mulai ? { pejabat: nama(mulai.pejabat_id), waktu: mulai.created_at, catatan: mulai.catatan_keputusan ?? null } : null,
     rencanaWb: sesi.jumlah_narapidana,
     wb: Array.isArray(nom.data) ? nom.data.map((n) => ({ nama: n.nama, nomor_registrasi: n.nomor_registrasi })) : null,
-    // Nama petugas asli yang dicatat di sesi; nama akun dipakai hanya bila belum ada yang dicatat.
-    pengawal: (ptg.data ?? []).length > 0 ? (ptg.data ?? []).map((x) => ({ nama: x.nama, nip: x.nip })) : sesi.petugas_ids.map((id) => ({ nama: nama(id), nip: profil.get(id)?.nip ?? null })),
+    // Urutan sumber: petugas yang dicatat di lapangan, lalu pengawal yang ditugaskan (nama + NIP), lalu nama akun (data lama).
+    pengawal: (ptg.data ?? []).length > 0
+      ? (ptg.data ?? []).map((x) => ({ nama: x.nama, nip: x.nip }))
+      : (sesi.petugas_nama ?? []).length > 0
+        ? (sesi.petugas_nama ?? []).map((n, i) => ({ nama: n, nip: (sesi.petugas_nip ?? [])[i] || null }))
+        : sesi.petugas_ids.map((id) => ({ nama: nama(id), nip: profil.get(id)?.nip ?? null })),
     tahap: (tahap.data ?? []).map((t) => ({
       tahap: t.tahap,
       jumlah_wb: t.jumlah_wb,
