@@ -4,7 +4,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Alert, Field, PageHeader, Pill, Select } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import {
-  aturAlamatSitus, aturPengaturan, hapusGrupTelegram, kirimRekapSekarang, simpanGrupTelegram, simpanTokenTelegram, tesGrupTelegram, ubahAktifGrup,
+  aturAlamatSitus, aturPengaturan, hapusGrupTelegram, kirimRekapSekarang, simpanGrupTelegram, simpanTokenTelegram, tesGrupTelegram, ubahAktifGrup, ubahPilihanGrup,
 } from "@/lib/actions/telegram";
 import { fmtTanggal, fmtWaktu } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -38,7 +38,7 @@ export default async function NotifikasiPage() {
 
   return (
     <div className="mx-auto max-w-[1680px] space-y-6">
-      <PageHeader title="Notifikasi dan mode latihan" description="Telegram menyampaikan perubahan status, gangguan, alarm gelang, dan rekap harian ke grup UPT, Kanwil, dan Direktorat." />
+      <PageHeader title="Notifikasi dan mode latihan" description="Telegram menyampaikan setiap login, setiap proses yang diinput, perubahan status, gangguan, alarm gelang, dan rekap harian ke grup UPT, Kanwil, dan Direktorat." />
 
       {(st.error || set.error) && <Alert tone="bahaya">Pengaturan belum bisa dibaca. Muat ulang halaman.</Alert>}
 
@@ -87,7 +87,7 @@ export default async function NotifikasiPage() {
         <CardHeader><CardTitle>Tambah grup tujuan</CardTitle>
           <CardDescription>Tambahkan bot ke grup Telegram, kirim satu pesan di grup, lalu ambil ID obrolannya (mis. lewat @RawDataBot atau @userinfobot). ID grup biasanya diawali tanda minus.</CardDescription></CardHeader>
         <CardContent>
-          <ActionForm action={simpanGrupTelegram} submit="Simpan grup" fields={{ nama: { s: "g-nama" }, chat_id: { s: "g-chat" }, tingkat: { s: "g-tingkat" }, kode_upt: { s: "g-upt" }, kanwil_id: { s: "g-kanwil" }, minimal_status: { s: "g-min" }, kirim_rekap: { b: "g-rekap" }, ikut_latihan: { b: "g-latihan" } }}>
+          <ActionForm action={simpanGrupTelegram} submit="Simpan grup" fields={{ nama: { s: "g-nama" }, chat_id: { s: "g-chat" }, tingkat: { s: "g-tingkat" }, kode_upt: { s: "g-upt" }, kanwil_id: { s: "g-kanwil" }, minimal_status: { s: "g-min" }, kirim_rekap: { b: "g-rekap" }, ikut_latihan: { b: "g-latihan" }, kirim_masuk: { b: "g-masuk" }, kirim_aktivitas: { b: "g-aktivitas" } }}>
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Nama grup" htmlFor="g-nama"><Input id="g-nama" name="g-nama" required maxLength={120} placeholder="Mis. Pengamanan Lapas Terbuka Ciangir" /></Field>
               <Field label="ID obrolan" htmlFor="g-chat"><Input id="g-chat" name="g-chat" required placeholder="-1001234567890" /></Field>
@@ -105,6 +105,8 @@ export default async function NotifikasiPage() {
               </Field>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="g-rekap" defaultChecked className="h-4 w-4" />Terima rekap harian</label>
               <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="g-latihan" defaultChecked className="h-4 w-4" />Ikut menerima pesan saat latihan</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="g-masuk" defaultChecked className="h-4 w-4" />Terima pesan setiap ada yang masuk (login)</label>
+              <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="g-aktivitas" defaultChecked className="h-4 w-4" />Terima pesan setiap proses yang diinput</label>
             </div>
           </ActionForm>
         </CardContent>
@@ -121,13 +123,15 @@ export default async function NotifikasiPage() {
                     <p className="font-medium">{g.nama} <span className="font-mono text-xs text-muted-foreground">{g.chat_id}</span></p>
                     <p className="text-xs text-muted-foreground">
                       {g.tingkat === "UPT" ? namaUpt(g.kode_upt) : g.tingkat === "Kanwil" ? namaKanwil(g.kanwil_id) : "Seluruh Indonesia"} · mulai status {g.minimal_status}
-                      {g.kirim_rekap ? " · rekap harian" : ""}{g.ikut_latihan ? " · ikut latihan" : ""}
+                      {g.kirim_rekap ? " · rekap harian" : ""}{g.ikut_latihan ? " · ikut latihan" : ""}{g.kirim_masuk ? " · pesan login" : ""}{g.kirim_aktivitas ? " · pesan setiap proses" : ""}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Pill tone={g.aktif ? "hijau" : "netral"}>{g.aktif ? "Aktif" : "Dijeda"}</Pill>
                     <ActionButton action={tesGrupTelegram} input={{ id: g.id }} label="Kirim pesan uji" />
                     <ActionButton action={ubahAktifGrup} input={{ id: g.id, aktif: !g.aktif }} label={g.aktif ? "Jeda" : "Aktifkan"} />
+                    <ActionButton action={ubahPilihanGrup} input={{ id: g.id, kirim_masuk: !g.kirim_masuk }} label={g.kirim_masuk ? "Matikan pesan login" : "Nyalakan pesan login"} />
+                    <ActionButton action={ubahPilihanGrup} input={{ id: g.id, kirim_aktivitas: !g.kirim_aktivitas }} label={g.kirim_aktivitas ? "Matikan pesan proses" : "Nyalakan pesan proses"} />
                     <ActionButton action={hapusGrupTelegram} input={{ id: g.id }} label="Hapus" confirm={`Hapus grup ${g.nama}?`} />
                   </div>
                 </li>
