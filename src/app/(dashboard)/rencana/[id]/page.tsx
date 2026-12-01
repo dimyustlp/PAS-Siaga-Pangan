@@ -111,7 +111,7 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
       </Card>
 
       {bisaDokumen && (
-        <LengkapiDokumen sesi={daftarSesi.map((x) => ({ id: x.id, tanggal_sesi: x.tanggal_sesi, sp: !!x.dokumen_surat_perintah, rp: !!x.dokumen_rencana_pengamanan }))} />
+        <LengkapiDokumen activityId={id} sesi={daftarSesi.map((x) => ({ id: x.id, tanggal_sesi: x.tanggal_sesi, sp: !!x.dokumen_surat_perintah, rp: !!x.dokumen_rencana_pengamanan }))} />
       )}
 
       <Card className="overflow-hidden p-0">
