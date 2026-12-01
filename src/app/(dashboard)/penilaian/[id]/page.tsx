@@ -49,6 +49,7 @@ export default async function PenilaianDetailPage({ params }: { params: Promise<
     <div className="mx-auto max-w-[1100px] space-y-6">
       <Link href="/penilaian" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" aria-hidden /> Daftar penilaian</Link>
       <PageHeader
+        kembali={{ href: "/penilaian", label: "Daftar penilaian" }}
         title={s(pen.kegiatan_lokasi)}
         description={`Periode ${fmtTanggal(s(pen.periode_dari))} s.d. ${fmtTanggal(s(pen.periode_sampai))} · Penilai ${s(pen.penilai_nama)} (${s(pen.penilai_jabatan)}) · ${s(pen.jumlah_sesi_diperiksa)} pelaksanaan harian diperiksa`}
         actions={<><Pill tone={pen.status === "Disahkan" ? "hijau" : final ? "biru" : "netral"}>{s(pen.status)}</Pill><Button asChild size="sm" variant="outline"><Link href={`/penilaian/${id}/cetak`}><Printer className="h-4 w-4" aria-hidden />Lembar penilaian (Formulir 8)</Link></Button></>}
