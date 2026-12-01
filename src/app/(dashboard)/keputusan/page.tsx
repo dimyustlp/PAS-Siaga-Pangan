@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { AlertTriangle } from "lucide-react";
+import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { RealtimeRefresh } from "@/components/shared/realtime-refresh";
 import { FasePill } from "@/components/shared/session-panels";
-import { PageHeader } from "@/components/ui/form";
+import { PageHeader, Kosong } from "@/components/ui/form";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { perhatianSesi, skorUrgensi, type Overview } from "@/lib/domain/attention";
 import { listOverview } from "@/lib/data/overview";
@@ -36,7 +36,7 @@ function Bagian({ judul, kosong, children, jumlah }: { judul: string; kosong: st
   return (
     <section className="space-y-2">
       <h2 className="text-lg font-semibold">{judul} <span className="text-sm font-normal text-muted-foreground">({jumlah})</span></h2>
-      {jumlah === 0 ? <p className="rounded-md border border-dashed p-4 text-sm text-muted-foreground">{kosong}</p> : <ul className="divide-y rounded-lg border bg-card">{children}</ul>}
+      {jumlah === 0 ? <Kosong ikon={CheckCircle2} judul={kosong} className="py-6" /> : <ul className="divide-y rounded-lg border bg-card">{children}</ul>}
     </section>
   );
 }
