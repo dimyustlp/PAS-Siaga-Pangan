@@ -3,7 +3,7 @@ import { Field, Select, Textarea } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { createActivity, createSession, updateSession } from "@/lib/actions/sessions";
 import { createLocation, importInmates } from "@/lib/actions/master";
-import { NamaPengawalManualBebas } from "@/components/shared/nama-pengawal-manual";
+import { NamaPengawalManualBebas, pasanganPengawal, type PengawalNip } from "@/components/shared/nama-pengawal-manual";
 import { PilihTitik } from "@/components/peta/pilih-titik";
 import type { Tables } from "@/lib/supabase/database.types";
 
@@ -88,6 +88,7 @@ const kolomSesi = {
   tanggal_sesi: { s: "tanggal" },
   petugas_ids: { a: "petugas" },
   petugas_nama: { a: "petugas_nama" },
+  petugas_nip: { a: "petugas_nip" },
   jumlah_alat_kerja: { n: "alat" },
   rincian_alat: { s: "rincian" },
   interval_pemeriksaan: { n: "interval" },
@@ -97,7 +98,7 @@ const kolomSesi = {
   petugas_p2u: { s: "p2u" },
 } as const;
 
-function IsianSesi({ pengawal, awal, saranNama = [] }: { pengawal: Pengawal[]; awal?: Tables<"daily_sessions">; saranNama?: string[] }) {
+function IsianSesi({ pengawal, awal, saranNama = [] }: { pengawal: Pengawal[]; awal?: Tables<"daily_sessions">; saranNama?: PengawalNip[] }) {
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       <Field label="Tanggal sesi" htmlFor="tanggal"><Input id="tanggal" name="tanggal" type="date" required defaultValue={awal?.tanggal_sesi} /></Field>
@@ -113,17 +114,23 @@ function IsianSesi({ pengawal, awal, saranNama = [] }: { pengawal: Pengawal[]; a
         <input type="checkbox" name="gelang" className="h-4 w-4" defaultChecked={awal?.pakai_gelang_monitor ?? false} />
         Sesi memakai gelang monitor
       </label>
-      <Field label="Pengawal yang bertugas" className="sm:col-span-2" hint="Pilih dari akun Pengawal UPT Anda, dan/atau ketik nama pengawal yang belum punya akun.">
+      <Field label="Pengawal yang bertugas" className="sm:col-span-2" hint="Wajib: tulis nama lengkap dan NIP setiap pengawal. Nama dan NIP ini tercetak di laporan resmi dan pesan Telegram.">
         <div className="space-y-3">
-          {pengawal.length > 0 && <DaftarPengawal pengawal={pengawal} pilih={awal?.petugas_ids} />}
-          <NamaPengawalManualBebas awal={awal?.petugas_nama ?? []} saran={saranNama} name="petugas_nama" />
+          <NamaPengawalManualBebas awal={pasanganPengawal(awal?.petugas_nama, awal?.petugas_nip)} saran={saranNama} name="petugas" />
+          {pengawal.length > 0 && (
+            <details className="rounded-xl border border-border bg-secondary/40 p-3" open={(awal?.petugas_ids ?? []).length > 0}>
+              <summary className="cursor-pointer text-sm font-medium">Akun Pengawal untuk mengisi di lapangan (opsional)</summary>
+              <p className="mb-2 mt-1 text-xs text-muted-foreground">Akun yang dipilih dapat membuka sesi ini di HP untuk mengisi empat tahap. Identitas pengawal tetap diambil dari nama dan NIP di atas.</p>
+              <DaftarPengawal pengawal={pengawal} pilih={awal?.petugas_ids} />
+            </details>
+          )}
         </div>
       </Field>
     </div>
   );
 }
 
-export function FormSesiBaru({ kegiatan, pengawal, saranNama = [] }: { kegiatan: { id: string; label: string }[]; pengawal: Pengawal[]; saranNama?: string[] }) {
+export function FormSesiBaru({ kegiatan, pengawal, saranNama = [] }: { kegiatan: { id: string; label: string }[]; pengawal: Pengawal[]; saranNama?: PengawalNip[] }) {
   return (
     <ActionForm
       action={createSession}
@@ -142,7 +149,7 @@ export function FormSesiBaru({ kegiatan, pengawal, saranNama = [] }: { kegiatan:
   );
 }
 
-export function FormSesiUbah({ sesi, pengawal, saranNama = [] }: { sesi: Tables<"daily_sessions">; pengawal: Pengawal[]; saranNama?: string[] }) {
+export function FormSesiUbah({ sesi, pengawal, saranNama = [] }: { sesi: Tables<"daily_sessions">; pengawal: Pengawal[]; saranNama?: PengawalNip[] }) {
   return (
     <ActionForm
       action={updateSession}

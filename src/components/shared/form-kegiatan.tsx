@@ -1,6 +1,6 @@
 "use client";
 
-import { NamaPengawalManual } from "@/components/shared/nama-pengawal-manual";
+import { NamaPengawalManual, type PengawalNip } from "@/components/shared/nama-pengawal-manual";
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { ActionForm } from "@/components/shared/action-form";
@@ -169,12 +169,12 @@ export function FormKegiatanMudah({ lokasi, hariIni }: { lokasi: Lokasi[]; hariI
 }
 
 /** Langkah 2. Rencana terbaru terpilih otomatis, tanggal hari ini, pengawal bisa dipilih sekaligus. */
-export function FormSesiMudah({ kegiatan, pengawal, hariIni, saranNama = [] }: { kegiatan: OpsiKegiatan[]; pengawal: Pengawal[]; hariIni: string; saranNama?: string[] }) {
+export function FormSesiMudah({ kegiatan, pengawal, hariIni, saranNama = [] }: { kegiatan: OpsiKegiatan[]; pengawal: Pengawal[]; hariIni: string; saranNama?: PengawalNip[] }) {
   const [keg, setKeg] = React.useState(kegiatan[0]?.id ?? "");
   const [tanggal, setTanggal] = React.useState(hariIni);
   const [interval, setInterval_] = React.useState("60");
   const [dipilih, setDipilih] = React.useState<string[]>(pengawal.length === 1 ? [pengawal[0].id] : []);
-  const [namaManual, setNamaManual] = React.useState<string[]>([]);
+  const [namaManual, setNamaManual] = React.useState<PengawalNip[]>([]);
   const [gelang, setGelang] = React.useState(false);
   const [r, setR] = React.useState({ alat: "0", rincian: "", bimker: "", blok: "", p2u: "" });
   const setRr = (k: keyof typeof r) => (e: React.ChangeEvent<HTMLInputElement>) => setR((x) => ({ ...x, [k]: e.target.value }));
@@ -201,7 +201,8 @@ export function FormSesiMudah({ kegiatan, pengawal, hariIni, saranNama = [] }: {
         activity_id: keg || undefined,
         tanggal_sesi: tanggal || undefined,
         petugas_ids: dipilih,
-        petugas_nama: namaManual,
+        petugas_nama: namaManual.map((p) => p.nama),
+        petugas_nip: namaManual.map((p) => p.nip),
         jumlah_narapidana: 0,
         jumlah_alat_kerja: Number(r.alat) || 0,
         rincian_alat: r.rincian.trim() || undefined,
@@ -221,26 +222,10 @@ export function FormSesiMudah({ kegiatan, pengawal, hariIni, saranNama = [] }: {
       <Field label="2. Tanggal sesi" htmlFor="sm-tgl" hint="Satu sesi per kegiatan per tanggal.">
         <Input id="sm-tgl" type="date" required value={tanggal} onChange={(e) => setTanggal(e.target.value)} />
       </Field>
-      <Field label="3. Pengawal yang bertugas" hint="Pilih dari akun Pengawal UPT Anda, dan/atau ketik nama pengawal yang belum punya akun. Pengawal yang punya akun melihat tugasnya di dasbor.">
+      <Field label="3. Pengawal yang bertugas" hint="Wajib: tulis nama lengkap dan NIP setiap pengawal. Nama dan NIP ini tercetak di laporan resmi dan pesan Telegram.">
         <div className="space-y-3">
-          {pengawal.length > 0 && (
-            <div className="space-y-2">
-              <div className="flex gap-2">
-                <Button type="button" size="sm" variant="outline" onClick={() => setDipilih(pengawal.map((p) => p.id))}>Pilih semua</Button>
-                <Button type="button" size="sm" variant="outline" onClick={() => setDipilih([])}>Kosongkan</Button>
-                <span className="self-center text-xs text-muted-foreground">{dipilih.length} dipilih</span>
-              </div>
-              <div className="grid gap-1 sm:grid-cols-2">
-                {pengawal.map((p) => (
-                  <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-secondary">
-                    <input type="checkbox" checked={dipilih.includes(p.id)} onChange={() => alih(p.id)} className="h-4 w-4" />
-                    {p.full_name}
-                  </label>
-                ))}
-              </div>
-            </div>
-          )}
           <NamaPengawalManual nilai={namaManual} onUbah={setNamaManual} saran={saranNama} />
+          {pengawal.length > 0 && <AkunPengisi pengawal={pengawal} dipilih={dipilih} setDipilih={setDipilih} alih={alih} />}
         </div>
       </Field>
       <Field label="4. Hitung WB setiap" hint="Jarak waktu antar penghitungan WB di lokasi. Pilih salah satu atau ketik 5 sampai 480 menit.">
@@ -261,5 +246,27 @@ export function FormSesiMudah({ kegiatan, pengawal, hariIni, saranNama = [] }: {
         <Field label="Petugas P2U" htmlFor="sm-p2u"><Input id="sm-p2u" value={r.p2u} onChange={setRr("p2u")} /></Field>
       </Lipat>
     </ActionForm>
+  );
+}
+
+/** Akun login Pengawal yang dipakai mengisi tahap di lapangan. Bukan pengganti nama dan NIP pengawal. */
+function AkunPengisi({ pengawal, dipilih, setDipilih, alih }: { pengawal: Pengawal[]; dipilih: string[]; setDipilih: (v: string[]) => void; alih: (id: string) => void }) {
+  return (
+    <details className="rounded-xl border border-border bg-secondary/40 p-3" open={dipilih.length > 0}>
+      <summary className="cursor-pointer text-sm font-medium">Akun Pengawal untuk mengisi di lapangan (opsional) · {dipilih.length} dipilih</summary>
+      <p className="mt-1 text-xs text-muted-foreground">Akun yang dipilih dapat membuka sesi ini di HP untuk mengisi empat tahap. Akun boleh dipakai bergantian; identitas pengawal tetap diambil dari nama dan NIP di atas.</p>
+      <div className="mt-2 flex gap-2">
+        <Button type="button" size="sm" variant="outline" onClick={() => setDipilih(pengawal.map((p) => p.id))}>Pilih semua</Button>
+        <Button type="button" size="sm" variant="outline" onClick={() => setDipilih([])}>Kosongkan</Button>
+      </div>
+      <div className="mt-2 grid gap-1 sm:grid-cols-2">
+        {pengawal.map((p) => (
+          <label key={p.id} className="flex cursor-pointer items-center gap-2 rounded px-2 py-1 text-sm hover:bg-secondary">
+            <input type="checkbox" checked={dipilih.includes(p.id)} onChange={() => alih(p.id)} className="h-4 w-4" />
+            {p.full_name}
+          </label>
+        ))}
+      </div>
+    </details>
   );
 }
