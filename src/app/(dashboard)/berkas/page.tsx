@@ -5,7 +5,7 @@ import { FormBerkas } from "@/components/shared/form-berkas";
 import { SaringBerkas } from "@/components/shared/saring-berkas";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, PageHeader, Pill } from "@/components/ui/form";
+import { Alert, PageHeader, Pill, Kosong } from "@/components/ui/form";
 import { deleteBerkas } from "@/lib/actions/berkas";
 import { requireUser } from "@/lib/auth";
 import { KATEGORI_BERKAS, KATEGORI_POKOK, fmtUkuran, ringkasPerKanwil, ringkasPerUpt } from "@/lib/domain/berkas";
@@ -262,7 +262,7 @@ export default async function BerkasPage({ searchParams }: { searchParams: Promi
           {bukaDaftar ? `${berkas.length} berkas${berkas.length !== berkasSemua.length ? ` dari ${berkasSemua.length}` : ""}` : "Berkas terbaru"}
         </h2>
         {berkasSemua.length >= BATAS_DAFTAR && bukaDaftar && <Alert tone="waspada">Daftar dibatasi {BATAS_DAFTAR.toLocaleString("id-ID")} berkas terbaru. Persempit dengan memilih UPT atau kategori.</Alert>}
-        {berkas.length === 0 && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Belum ada berkas pada pilihan ini.</p>}
+        {berkas.length === 0 && <Kosong ikon={FolderOpen} judul="Belum ada berkas pada pilihan ini">Ubah saringan di atas, atau unggah berkas baru.</Kosong>}
 
         {bukaDaftar ? (
           kelompok.map((g) => (
