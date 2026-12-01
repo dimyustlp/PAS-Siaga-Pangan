@@ -287,6 +287,9 @@ export type Database = {
           ditutup_at: string | null
           ditutup_oleh: string | null
           dokumen_rencana_pengamanan: string | null
+          dokumen_rp_susulan_at: string | null
+          dokumen_sp_susulan_at: string | null
+          dokumen_susulan_oleh: string | null
           dokumen_surat_perintah: string | null
           id: string
           interval_pemeriksaan: number
@@ -317,6 +320,9 @@ export type Database = {
           ditutup_at?: string | null
           ditutup_oleh?: string | null
           dokumen_rencana_pengamanan?: string | null
+          dokumen_rp_susulan_at?: string | null
+          dokumen_sp_susulan_at?: string | null
+          dokumen_susulan_oleh?: string | null
           dokumen_surat_perintah?: string | null
           id?: string
           interval_pemeriksaan?: number
@@ -347,6 +353,9 @@ export type Database = {
           ditutup_at?: string | null
           ditutup_oleh?: string | null
           dokumen_rencana_pengamanan?: string | null
+          dokumen_rp_susulan_at?: string | null
+          dokumen_sp_susulan_at?: string | null
+          dokumen_susulan_oleh?: string | null
           dokumen_surat_perintah?: string | null
           id?: string
           interval_pemeriksaan?: number
@@ -2326,6 +2335,7 @@ export type Database = {
     }
     Functions: {
       catat_masuk: { Args: { p_perangkat?: string }; Returns: undefined }
+      lampirkan_dokumen_sesi: { Args: { p_session: string; p_jenis: string; p_path: string }; Returns: string }
       admin_atur_drive: {
         Args: {
           p_aktif: boolean | null
