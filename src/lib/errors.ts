@@ -26,7 +26,8 @@ export function mapDbError(error: DbErrorLike, konteksDitolak: string = PESAN_DI
     case "23503":
       return "Data terkait tidak ditemukan atau masih dipakai data lain.";
     case "23514":
-      return "Isian tidak memenuhi aturan yang berlaku.";
+      // Pesan penjaga dari database (mis. "NIP pengawal wajib diisi 18 angka.") ditampilkan apa adanya.
+      return message && /^[A-Z]/.test(message) && !/violates|constraint/i.test(message) ? message : "Isian tidak memenuhi aturan yang berlaku.";
     case "22P02":
       return "Format isian tidak sesuai.";
     case "PGRST116":
