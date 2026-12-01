@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, PageHeader } from "@/components/ui/form";
+import { Alert, PageHeader, Kosong } from "@/components/ui/form";
 import { FasePill } from "@/components/shared/session-panels";
 import { FormKegiatanMudah, FormSesiMudah } from "@/components/shared/form-kegiatan";
 import { FormImporWb, FormLokasi } from "@/components/shared/forms-operator";
@@ -9,6 +9,7 @@ import { ambilSaranNamaPengawal } from "@/lib/data/saran-pengawal";
 import { createClient } from "@/lib/supabase/server";
 import { fmtTanggalPendek, hariIniWib } from "@/lib/format";
 import { labelJenis } from "@/lib/domain/jenis-kegiatan";
+import { CalendarPlus } from "lucide-react";
 
 export const metadata = { title: "Kegiatan" };
 export const dynamic = "force-dynamic";
@@ -56,7 +57,7 @@ export default async function KegiatanPage() {
       <section className="space-y-3" aria-labelledby="h-sesi">
         <h2 id="h-sesi" className="text-lg font-semibold">Sesi harian</h2>
         {(sesi.data ?? []).length === 0 ? (
-          <p className="rounded-md border border-dashed p-6 text-center text-sm text-muted-foreground">Belum ada sesi. Buat rencana kegiatan lalu sesi harian di bawah.</p>
+          <Kosong ikon={CalendarPlus} judul="Belum ada sesi">Buat rencana kegiatan, lalu tambahkan sesi harian pada formulir di bawah.</Kosong>
         ) : (
           <ul className="divide-y rounded-lg border bg-card">
             {(sesi.data ?? []).map((s) => (
