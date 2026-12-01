@@ -21,7 +21,7 @@ export function DokumenUpload({ sessionId, suratAda, rencanaAda, editable }: { s
     const res = await attachSessionDocument({ session_id: sessionId, jenis, path });
     if (!res.ok) setGalat(res.error);
     else {
-      setOk("Dokumen tersimpan pada sesi.");
+      setOk(res.data.susulan ? "Dokumen tersimpan sebagai unggahan susulan." : "Dokumen tersimpan pada sesi.");
       router.refresh();
     }
   }
@@ -40,8 +40,13 @@ export function DokumenUpload({ sessionId, suratAda, rencanaAda, editable }: { s
           </div>
           {editable ? (
             <UploadField bucket="pas-siaga-documents" sessionId={sessionId} accept=".pdf,.jpg,.jpeg,.png,.docx" onUploaded={(p) => tautkan(b.jenis, p)} />
+          ) : !b.ada ? (
+            <>
+              <p className="text-xs text-[hsl(32_90%_30%)]">Sesi sudah lewat tahap persiapan. Unggah pindaian dokumen aslinya; sistem mencatatnya sebagai unggahan susulan.</p>
+              <UploadField bucket="pas-siaga-documents" sessionId={sessionId} accept=".pdf,.jpg,.jpeg,.png,.docx" onUploaded={(p) => tautkan(b.jenis, p)} />
+            </>
           ) : (
-            <p className="text-xs text-muted-foreground">Sesi sudah tidak bisa diubah.</p>
+            <p className="text-xs text-muted-foreground">Dokumen sudah ada. Setelah sesi berjalan, dokumen tidak dapat diganti.</p>
           )}
         </div>
       ))}
