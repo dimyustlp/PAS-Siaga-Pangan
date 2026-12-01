@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ClipboardCheck, Database, MapPin, Package, UserCheck, Users } from "lucide-react";
+import { ClipboardCheck, Database, Inbox, MapPin, Package, UserCheck, Users } from "lucide-react";
 import { ActionButton, ActionForm } from "@/components/shared/action-form";
 import { FormImporWb, FormLokasi } from "@/components/shared/forms-operator";
 import { PilihTitik } from "@/components/peta/pilih-titik";
@@ -8,7 +8,7 @@ import { ubahTitikLokasi } from "@/lib/actions/master";
 import { jarakMeter, tautanGoogleMaps, tulisJarak, tulisTitik } from "@/lib/geo";
 import { PilihUpt } from "@/components/shared/pilih-upt";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, Field, PageHeader, Pill, Select, Textarea } from "@/components/ui/form";
+import { Alert, Field, Kosong as KosongUi, PageHeader, Pill, Select, Textarea } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { StatCard } from "@/components/ui/stat-card";
 import {
@@ -106,7 +106,7 @@ type Sb = Awaited<ReturnType<typeof createClient>>;
 type Props = { supabase: Sb; upt: string; bisa: boolean };
 
 function Kosong({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">{children}</p>;
+  return <KosongUi ikon={Inbox} judul="Belum ada data">{children}</KosongUi>;
 }
 
 // ---------------------------------------------------------------- Lokasi
