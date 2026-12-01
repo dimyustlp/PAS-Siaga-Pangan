@@ -113,9 +113,13 @@ test("kegiatan dan sesi", () => {
   assert.equal(activitySchema.safeParse({ jenis_kegiatan: "Pertanian", lokasi_id: lok, tanggal_mulai: "2026-02-30" }).success, false);
   assert.equal(activitySchema.safeParse({ jenis_kegiatan: "Pertanian", lokasi_id: lok, tanggal_mulai: "10/11/2026" }).success, false);
 
-  const s = { activity_id: lok, tanggal_sesi: "2026-11-10", petugas_ids: [SID], jumlah_narapidana: 10, jumlah_alat_kerja: 5, interval_pemeriksaan: 60, pakai_gelang_monitor: true };
+  const s = { activity_id: lok, tanggal_sesi: "2026-11-10", petugas_ids: [SID], petugas_nama: ["Budi Santoso"], petugas_nip: ["198501012010011001"], jumlah_narapidana: 10, jumlah_alat_kerja: 5, interval_pemeriksaan: 60, pakai_gelang_monitor: true };
   assert.equal(sessionSchema.safeParse(s).success, true);
-  assert.equal(sessionSchema.safeParse({ ...s, petugas_ids: [] }).success, false);
+  assert.equal(sessionSchema.safeParse({ ...s, petugas_ids: [] }).success, true, "akun pengisi opsional");
+  assert.equal(sessionSchema.safeParse({ ...s, petugas_nama: [], petugas_nip: [] }).success, false, "wajib minimal satu nama + NIP");
+  assert.equal(sessionSchema.safeParse({ ...s, petugas_nip: ["12345"] }).success, false, "NIP 18 angka");
+  assert.equal(sessionSchema.safeParse({ ...s, petugas_nip: ["19850101 201001 1 001"] }).success, true, "spasi pada NIP dibersihkan");
+  assert.equal(sessionSchema.safeParse({ ...s, petugas_nip: [] }).success, false, "nama tanpa NIP ditolak");
   assert.equal(sessionSchema.safeParse({ ...s, petugas_ids: [SID, SID] }).success, false);
   assert.equal(sessionSchema.safeParse({ ...s, interval_pemeriksaan: 3 }).success, false);
   assert.equal(sessionSchema.safeParse({ ...s, interval_pemeriksaan: 600 }).success, false);
