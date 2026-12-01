@@ -66,7 +66,7 @@ const lampiranSchema = z.object({
 
 /** Menautkan berkas hasil unggahan ke satu dokumen wajib. Dokumen otomatis ditandai tersedia. */
 export async function lampirkanDokumenWajib(input: unknown): Promise<ActionResult> {
-  const auth = await authorize(["operator"]);
+  const auth = await authorize(["operator", "administrator"]);
   if (!auth.ok) return fail(auth.error);
   const p = lampiranSchema.safeParse(input);
   if (!p.success) return zodFail(p.error);
@@ -75,20 +75,16 @@ export async function lampirkanDokumenWajib(input: unknown): Promise<ActionResul
   if (!(await storageObjectExists(auth.supabase, "pas-siaga-documents", v.path))) return fail("Berkas belum ditemukan di penyimpanan. Unggah ulang lalu coba lagi.");
   const { data: lama } = await longgar(auth.supabase).from("sesi_dokumen").select("storage_path").eq("session_id", v.session_id).eq("kode", v.kode).maybeSingle();
   if ((lama as { storage_path?: string | null } | null)?.storage_path) {
+    if (auth.role !== "operator") return fail("Usulan revisi berkas diajukan oleh Operator UPT.");
     // Sudah ada berkas: unggahan baru menjadi usulan revisi yang menunggu persetujuan Kepala UPT.
     const { error: eRev } = await longgar(auth.supabase).rpc("usul_revisi_dokumen", { p_session: v.session_id, p_kode: v.kode, p_path: v.path, p_nama: v.nama_berkas ?? null, p_mime: v.mime ?? null, p_ukuran: v.ukuran_byte ?? null });
     if (eRev) return fail(mapDbError(eRev, DITOLAK));
     segarkan(v.session_id);
     return success();
   }
-  const { data, error } = await longgar(auth.supabase)
-    .from("sesi_dokumen")
-    .update({ berlaku: true, tersedia: true, alasan_tb: null, storage_path: v.path, nama_berkas: v.nama_berkas || null, mime: v.mime || null, ukuran_byte: v.ukuran_byte ?? null })
-    .eq("session_id", v.session_id)
-    .eq("kode", v.kode)
-    .select("kode");
+  // Berkas pertama: boleh kapan saja; setelah tahap persiapan dicatat database sebagai susulan.
+  const { error } = await longgar(auth.supabase).rpc("lampirkan_dokumen_wajib", { p_session: v.session_id, p_kode: v.kode, p_path: v.path, p_nama: v.nama_berkas ?? null, p_mime: v.mime ?? null, p_ukuran: v.ukuran_byte ?? null });
   if (error) return fail(mapDbError(error, DITOLAK));
-  if (!data || data.length === 0) return fail("Dokumen tidak ditemukan atau sesi sudah tidak bisa diubah.");
   segarkan(v.session_id);
   return success();
 }

@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { authorize, fail, storageObjectExists, success, zodFail, type ActionResult } from "./_shared";
+import { authorize, fail, success, zodFail, type ActionResult } from "./_shared";
 import {
   activitySchema,
   documentKindSchema,
@@ -99,8 +99,8 @@ export async function resubmitSession(sessionId: unknown): Promise<ActionResult>
  * Unggah dilakukan langsung dari browser ke Storage (menghindari batas ukuran permintaan server),
  * lalu alamatnya dicatat di sini setelah diperiksa.
  */
-export async function attachSessionDocument(input: unknown): Promise<ActionResult> {
-  const auth = await authorize(["operator"]);
+export async function attachSessionDocument(input: unknown): Promise<ActionResult<{ susulan: boolean }>> {
+  const auth = await authorize(["operator", "administrator"]);
   if (!auth.ok) return fail(auth.error);
   const parsed = z
     .object({ session_id: z.string().uuid(), jenis: documentKindSchema, path: z.string() })
@@ -109,17 +109,11 @@ export async function attachSessionDocument(input: unknown): Promise<ActionResul
   const { session_id, jenis, path } = parsed.data;
 
   if (!isSafeStoragePath(path, session_id)) return fail("Berkas ini bukan milik sesi ini.");
-  if (!(await storageObjectExists(auth.supabase, "pas-siaga-documents", path))) {
-    return fail("Berkas belum ditemukan di penyimpanan. Unggah ulang lalu coba lagi.");
-  }
-
-  const perubahan =
-    jenis === "surat_perintah" ? { dokumen_surat_perintah: path } : { dokumen_rencana_pengamanan: path };
-  const { data, error } = await auth.supabase.from("daily_sessions").update(perubahan).eq("id", session_id).select("id");
+  // Pemeriksaan wilayah, status sesi, dan penandaan "susulan" dilakukan di database.
+  const { data, error } = await auth.supabase.rpc("lampirkan_dokumen_sesi", { p_session: session_id, p_jenis: jenis, p_path: path });
   if (error) return fail(mapDbError(error, DITOLAK));
-  if (!data || data.length === 0) return fail("Sesi tidak ditemukan atau sudah tidak bisa diubah pada statusnya sekarang.");
   refresh();
-  return success();
+  return success({ susulan: data === "susulan" });
 }
 
 /** Operator mencentang satu dari enam aspek kesiapan (A sampai F) (a–f) beserta catatannya. */
