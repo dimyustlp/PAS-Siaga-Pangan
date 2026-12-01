@@ -19,7 +19,7 @@ export function SiteHeader({ name, role, unit }: { name: string; role: Role; uni
   const tingkat = tingkatPeran(role);
   const kelas = tingkat === "pusat" ? "bg-samping-pusat" : tingkat === "kanwil" ? "bg-samping-kanwil" : "bg-samping-upt";
   return (
-    <KerangkaSamping kelas={kelas}>
+    <KerangkaSamping kelas={kelas} role={role}>
       <div className="px-5 pt-5">
         <LogoInstansi kecil />
         <p className="mt-3 font-mono text-[0.68rem] font-medium uppercase leading-relaxed tracking-[0.14em] text-[#95D5B2]">
@@ -41,7 +41,7 @@ export function SiteHeader({ name, role, unit }: { name: string; role: Role; uni
       <NavLinks role={role} />
 
       <div className="border-t border-white/10 p-4">
-        <p className="font-mono text-[0.6rem] font-medium uppercase tracking-[0.18em] text-[#FBBF24]">{LABEL_TINGKAT[tingkat]}</p>
+        <p className="font-mono text-[0.7rem] font-medium uppercase tracking-[0.18em] text-[#FBBF24]">{LABEL_TINGKAT[tingkat]}</p>
         {unit && <p className="mt-0.5 truncate text-[0.78rem] text-[#B7E4C7]" title={unit}>{unit}</p>}
         <div className="mt-3 flex items-center gap-3">
           <span
@@ -52,7 +52,7 @@ export function SiteHeader({ name, role, unit }: { name: string; role: Role; uni
           </span>
           <div className="min-w-0 flex-1 leading-tight">
             <p className="truncate text-[0.9rem] font-semibold">{name}</p>
-            <p className="truncate font-mono text-[0.65rem] uppercase tracking-[0.08em] text-[#95D5B2]">{ROLE_LABEL[role]}</p>
+            <p className="truncate font-mono text-[0.7rem] uppercase tracking-[0.08em] text-[#95D5B2]">{ROLE_LABEL[role]}</p>
           </div>
           <FormKeluar>
             <button
