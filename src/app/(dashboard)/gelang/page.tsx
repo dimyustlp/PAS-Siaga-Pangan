@@ -4,7 +4,7 @@ import { ActionButton, ActionForm } from "@/components/shared/action-form";
 import { RealtimeRefresh } from "@/components/shared/realtime-refresh";
 import { TautanGelang } from "@/components/shared/tautan-gelang";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Alert, Field, PageHeader, Pill, Select, Textarea } from "@/components/ui/form";
+import { Alert, Field, PageHeader, Pill, Select, Textarea, Kosong } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { aturZonaUnit, hapusUnitGelang, konfirmasiAlarm, simpanUnitGelang } from "@/lib/actions/gelang";
 import { requireUser } from "@/lib/auth";
@@ -57,7 +57,7 @@ export default async function GelangPage() {
 
       <section aria-label="Alarm menunggu konfirmasi" className="space-y-3">
         <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight"><BellRing className="h-5 w-5 text-status-merah" aria-hidden />Menunggu konfirmasi <span className="text-muted-foreground">({daftarMenunggu.length})</span></h2>
-        {daftarMenunggu.length === 0 && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Tidak ada alarm yang menunggu.</p>}
+        {daftarMenunggu.length === 0 && <Kosong ikon={CheckCircle2} judul="Tidak ada alarm yang menunggu">Alarm gelang monitor yang masuk akan tampil di sini untuk dikonfirmasi.</Kosong>}
         {daftarMenunggu.map((a) => (
           <Card key={a.id} className="border-status-merah/40">
             <CardContent className="space-y-3 p-4">
