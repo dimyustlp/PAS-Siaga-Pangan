@@ -7,7 +7,7 @@ const inter = Geist({ subsets: ["latin"], variable: "--font-inter", display: "sw
 const plex = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-plex", display: "swap" });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.SITE_URL || "https://pas-siaga-pangan.vercel.app"),
+  metadataBase: new URL(process.env.SITE_URL || "https://pas-siagapangan.id"),
   title: { default: "PAS-SIAGA Pangan", template: "%s | PAS-SIAGA Pangan" },
   description:
     "Sistem pemantauan dan pengamanan kegiatan ketahanan pangan pemasyarakatan.",
