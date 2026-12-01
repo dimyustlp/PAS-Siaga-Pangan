@@ -48,6 +48,7 @@ export default async function PersiapanSesiPage({ params }: { params: Promise<{ 
   return (
     <div className="mx-auto max-w-[1680px] space-y-6">
       <PageHeader
+        kembali={{ href: "/kegiatan", label: "Daftar kegiatan" }}
         title="Persiapan sesi"
         description="Lengkapi semuanya sebelum Kepala Pengamanan memutuskan kesiapan."
         actions={<Button asChild size="sm" variant="outline"><Link href={`/sesi/${sessionId}`}>Lihat detail sesi</Link></Button>}
