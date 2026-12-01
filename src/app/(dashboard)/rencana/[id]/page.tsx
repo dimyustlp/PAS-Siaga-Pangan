@@ -6,12 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Alert, PageHeader, Pill } from "@/components/ui/form";
 import { LABEL_STATUS_RENCANA, statusRencana } from "@/lib/domain/rencana";
-import { fmtTanggal, hariIniWib } from "@/lib/format";
+import { fmtTanggal, fmtWaktu, hariIniWib } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { RincianEditor } from "@/components/rencana/rincian-editor";
 import { ambilSaranNamaPengawal } from "@/lib/data/saran-pengawal";
 import { pasanganPengawal } from "@/components/shared/nama-pengawal-manual";
+import { LengkapiDokumen } from "@/components/rencana/lengkapi-dokumen";
 import { PenugasanSesi } from "@/components/rencana/penugasan-sesi";
 import { FormSesiMudah } from "@/components/shared/form-kegiatan";
 import { labelJenis } from "@/lib/domain/jenis-kegiatan";
@@ -36,7 +37,7 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
   const [{ data: r }, { data: a }, { data: sesi }, { data: ov }, { data: pengawal }] = await Promise.all([
     supabase.from("v_rencana_kegiatan").select("*").eq("activity_id", id).maybeSingle(),
     supabase.from("activities").select("batas_area,rute,titik_komunikasi,akses_warga,komoditas,tahap_pekerjaan,mitra,pendamping_teknis,jam_kegiatan,jam_kembali").eq("id", id).maybeSingle(),
-    supabase.from("daily_sessions").select("id,tanggal_sesi,jumlah_narapidana,status_kesiapan,petugas_ids,petugas_nama,petugas_nip,dokumen_surat_perintah,dokumen_rencana_pengamanan").eq("activity_id", id).order("tanggal_sesi", { ascending: false }),
+    supabase.from("daily_sessions").select("id,tanggal_sesi,jumlah_narapidana,status_kesiapan,petugas_ids,petugas_nama,petugas_nip,dokumen_surat_perintah,dokumen_rencana_pengamanan,dokumen_sp_susulan_at,dokumen_rp_susulan_at").eq("activity_id", id).order("tanggal_sesi", { ascending: false }),
     supabase.from("v_session_overview").select("session_id,fase,status_keamanan").eq("activity_id", id),
     user.role === "operator" ? supabase.from("profiles").select("id,full_name,nip").eq("role", "pengawal").eq("is_active", true).order("full_name") : Promise.resolve({ data: [] as { id: string; full_name: string; nip: string | null }[] }),
   ]);
@@ -58,6 +59,7 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
   }
   const jam = a?.jam_kegiatan ? `${a.jam_kegiatan}${a.jam_kembali ? ` s.d. ${a.jam_kembali}` : ""} WIB` : null;
   const bisaUbah = user.role === "operator" && !!user.kodeUpt && user.kodeUpt === r.kode_upt;
+  const bisaDokumen = bisaUbah || user.role === "administrator";
   const daftarPengawal = pengawal ?? [];
   const saranNama = user.role === "operator" ? await ambilSaranNamaPengawal(supabase) : [];
   const fase = new Map((ov ?? []).map((o) => [o.session_id, o]));
@@ -108,6 +110,10 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
         </CardContent>
       </Card>
 
+      {bisaDokumen && (
+        <LengkapiDokumen sesi={daftarSesi.map((x) => ({ id: x.id, tanggal_sesi: x.tanggal_sesi, sp: !!x.dokumen_surat_perintah, rp: !!x.dokumen_rencana_pengamanan }))} />
+      )}
+
       <Card className="overflow-hidden p-0">
         <div className="border-b border-border/60 px-4 py-3 font-semibold">Sesi harian dan lampirannya ({sesi?.length ?? 0})</div>
         <div className="overflow-x-auto">
@@ -148,8 +154,8 @@ export default async function RincianRencanaPage({ params }: { params: Promise<{
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex flex-col gap-1">
-                        {s.dokumen_surat_perintah ? <a className="text-primary hover:underline" target="_blank" rel="noreferrer" href={`/dokumen/${s.id}/surat_perintah`}>Surat perintah</a> : <span className="text-xs text-muted-foreground">Surat perintah belum ada</span>}
-                        {s.dokumen_rencana_pengamanan ? <a className="text-primary hover:underline" target="_blank" rel="noreferrer" href={`/dokumen/${s.id}/rencana_pengamanan`}>Rencana pengamanan</a> : <span className="text-xs text-muted-foreground">Rencana pengamanan belum ada</span>}
+                        {s.dokumen_surat_perintah ? <span><a className="text-primary hover:underline" target="_blank" rel="noreferrer" href={`/dokumen/${s.id}/surat_perintah`}>Surat perintah</a>{s.dokumen_sp_susulan_at && <span className="block text-[0.7rem] text-muted-foreground">diunggah susulan {fmtWaktu(s.dokumen_sp_susulan_at)}</span>}</span> : <span className="text-xs text-status-merah">Surat perintah belum ada</span>}
+                        {s.dokumen_rencana_pengamanan ? <span><a className="text-primary hover:underline" target="_blank" rel="noreferrer" href={`/dokumen/${s.id}/rencana_pengamanan`}>Rencana pengamanan</a>{s.dokumen_rp_susulan_at && <span className="block text-[0.7rem] text-muted-foreground">diunggah susulan {fmtWaktu(s.dokumen_rp_susulan_at)}</span>}</span> : <span className="text-xs text-status-merah">Rencana pengamanan belum ada</span>}
                       </div>
                     </td>
                     <td className="px-3 py-3 text-right"><Button asChild size="sm" variant="outline"><Link href={`/sesi/${s.id}`}>Buka sesi</Link></Button></td>
