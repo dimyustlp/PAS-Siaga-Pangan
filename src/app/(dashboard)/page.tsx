@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AlertTriangle, BellRing, CheckCircle2, ChevronRight, Clock, ClipboardCheck, FileCheck2, OctagonAlert, ShieldAlert, Siren, Users } from "lucide-react";
 import { StatCard } from "@/components/ui/stat-card";
-import { Alert, Select } from "@/components/ui/form";
+import { Alert, Select, Kosong } from "@/components/ui/form";
 import { StatusBadge, type SecurityStatus } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { TabelCari } from "@/components/ui/tabel-cari";
@@ -275,7 +275,7 @@ export default async function DasborPage({ searchParams }: { searchParams: Promi
         <section id="perhatian" className="space-y-3" aria-label="Kegiatan hari ini">
           <h2 className="text-lg font-semibold tracking-tight">Kegiatan berjalan dan tahap pengawalan</h2>
           {hariIni.length === 0 ? (
-            <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Belum ada kegiatan aktif di UPT ini.</p>
+            <Kosong ikon={ClipboardCheck} judul="Belum ada kegiatan aktif di UPT ini" aksi={<Link href="/rencana" className="text-sm font-semibold text-primary hover:underline">Lihat rencana kegiatan</Link>} />
           ) : (
             <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
               {hariIni.map((r) => {
@@ -294,7 +294,7 @@ export default async function DasborPage({ searchParams }: { searchParams: Promi
                         {["P2U", "Perjalanan", "Pelaksanaan", "Kembali"].map((t, i) => (
                           <div key={t} className="text-center">
                             <div className={cn("h-1.5 rounded-full", i < n ? "bg-status-hijau" : "bg-ink/10")} />
-                            <p className={cn("mt-1 text-[0.625rem]", i < n ? "font-semibold text-[hsl(152_70%_24%)]" : "text-muted-foreground")}>{t}</p>
+                            <p className={cn("mt-1 text-[0.7rem]", i < n ? "font-semibold text-[hsl(152_70%_24%)]" : "text-muted-foreground")}>{t}</p>
                           </div>
                         ))}
                       </div>
