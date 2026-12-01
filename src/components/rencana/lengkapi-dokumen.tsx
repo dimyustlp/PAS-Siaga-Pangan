@@ -22,7 +22,7 @@ const JUDUL: Record<Jenis, string> = { surat_perintah: "Surat perintah", rencana
  * Satu berkas (mis. satu surat perintah yang berlaku untuk seluruh periode kegiatan) disalin ke setiap sesi terpilih.
  * Sesi yang sudah lewat tahap persiapan dicatat sebagai unggahan susulan.
  */
-export function LengkapiDokumen({ sesi }: { sesi: SesiDokumen[] }) {
+export function LengkapiDokumen({ sesi, activityId }: { sesi: SesiDokumen[]; activityId: string }) {
   const router = useRouter();
   const kurang = sesi.filter((s) => !s.sp || !s.rp);
   const [pilih, setPilih] = React.useState<string[]>(kurang.map((s) => s.id));
@@ -78,6 +78,17 @@ export function LengkapiDokumen({ sesi }: { sesi: SesiDokumen[] }) {
             : `${kurang.length} dari ${sesi.length} sesi belum lengkap. Pilih pindaian dokumen asli yang sudah ditandatangani; satu berkas dapat dipakai untuk beberapa sesi sekaligus. Dokumen yang sudah ada tidak akan ditimpa.`}
         </p>
       </div>
+
+      {kurang.length > 0 && (
+        <div className="rounded-xl border border-border bg-secondary/40 p-3 text-sm">
+          <p className="font-medium">Belum punya dokumennya?</p>
+          <p className="mt-0.5 text-xs text-muted-foreground">Buat konsep berkop UPT yang terisi dari data kegiatan ini, sunting seperlunya, cetak, tandatangani, pindai, lalu unggah di bawah.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            <Button asChild size="sm" variant="outline"><a href={`/rencana/${activityId}/konsep?jenis=sp`} target="_blank" rel="noreferrer">Konsep surat perintah</a></Button>
+            <Button asChild size="sm" variant="outline"><a href={`/rencana/${activityId}/konsep?jenis=rp`} target="_blank" rel="noreferrer">Konsep rencana pengamanan</a></Button>
+          </div>
+        </div>
+      )}
 
       {kurang.length > 0 && (
         <>
