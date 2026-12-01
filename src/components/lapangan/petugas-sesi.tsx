@@ -25,7 +25,7 @@ export function PetugasSesi({ sessionId, daftar, saran, terkunci }: { sessionId:
     e.preventDefault();
     setGalat(null);
     start(async () => {
-      const r = await catatPetugas({ session_id: sessionId, nama, nip: nip || undefined, seksi: seksi || undefined });
+      const r = await catatPetugas({ session_id: sessionId, nama, nip, seksi: seksi || undefined });
       if (!r.ok) return setGalat(r.error);
       setNama(""); setNip(""); setSeksi("");
       router.refresh();
@@ -75,7 +75,7 @@ export function PetugasSesi({ sessionId, daftar, saran, terkunci }: { sessionId:
               <Input id="pt-nama" list="pt-saran" value={nama} onChange={(e) => setNama(e.target.value)} required autoComplete="off" placeholder="Nama lengkap" />
               <datalist id="pt-saran">{saran.map((n) => <option key={n} value={n} />)}</datalist>
             </Field>
-            <Field label="NIP" htmlFor="pt-nip" hint="Boleh dikosongkan."><Input id="pt-nip" inputMode="numeric" value={nip} onChange={(e) => setNip(e.target.value)} /></Field>
+            <Field label="NIP" htmlFor="pt-nip" hint={nip.length > 0 && nip.length < 18 ? `NIP baru ${nip.length} dari 18 angka.` : "Wajib 18 angka."}><Input id="pt-nip" inputMode="numeric" required value={nip} onChange={(e) => setNip(e.target.value.replace(/\D/g, "").slice(0, 18))} /></Field>
             <Field label="Seksi atau bagian" htmlFor="pt-seksi" hint="Mis. Seksi Kegiatan Kerja atau pembimbing kerja."><Input id="pt-seksi" value={seksi} onChange={(e) => setSeksi(e.target.value)} /></Field>
           </div>
           {galat && <Alert tone="bahaya">{galat}</Alert>}
