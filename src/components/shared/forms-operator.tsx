@@ -3,7 +3,8 @@ import { Field, Select, Textarea } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { createActivity, createSession, updateSession } from "@/lib/actions/sessions";
 import { createLocation, importInmates } from "@/lib/actions/master";
-import { NamaPengawalManualBebas, pasanganPengawal, type PengawalNip } from "@/components/shared/nama-pengawal-manual";
+import { NamaPengawalManualBebas } from "@/components/shared/nama-pengawal-manual";
+import { pasanganPengawal, type PengawalNip } from "@/lib/domain/pengawal";
 import { PilihTitik } from "@/components/peta/pilih-titik";
 import type { Tables } from "@/lib/supabase/database.types";
 

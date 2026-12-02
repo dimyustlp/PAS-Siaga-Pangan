@@ -11,7 +11,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireUser } from "@/lib/auth";
 import { RincianEditor } from "@/components/rencana/rincian-editor";
 import { ambilSaranNamaPengawal } from "@/lib/data/saran-pengawal";
-import { pasanganPengawal } from "@/components/shared/nama-pengawal-manual";
+import { pasanganPengawal } from "@/lib/domain/pengawal";
 import { LengkapiDokumen } from "@/components/rencana/lengkapi-dokumen";
 import { PenugasanSesi } from "@/components/rencana/penugasan-sesi";
 import { FormSesiMudah } from "@/components/shared/form-kegiatan";

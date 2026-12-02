@@ -1,9 +1,11 @@
 "use client";
 
 import * as React from "react";
+import type { PengawalNip } from "@/lib/domain/pengawal";
+
+export type { PengawalNip } from "@/lib/domain/pengawal";
 import { Plus, X } from "lucide-react";
 
-export type PengawalNip = { nama: string; nip: string };
 
 const bersihNip = (v: string) => v.replace(/\D/g, "").slice(0, 18);
 const rapiNama = (v: string) => v.trim().replace(/\s+/g, " ").slice(0, 100);
@@ -115,7 +117,3 @@ export function NamaPengawalManualBebas({ awal = [], saran, name }: { awal?: Pen
   return <NamaPengawalManual nilai={nilai} onUbah={setNilai} saran={saran} name={name} />;
 }
 
-/** Gabungkan kolom petugas_nama dan petugas_nip dari database menjadi pasangan. */
-export function pasanganPengawal(nama: string[] | null | undefined, nip: string[] | null | undefined): PengawalNip[] {
-  return (nama ?? []).map((n, i) => ({ nama: n, nip: (nip ?? [])[i] ?? "" }));
-}
