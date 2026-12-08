@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { PilihUpt } from "@/components/shared/pilih-upt";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -63,7 +63,7 @@ export default async function RencanaPage({ searchParams }: { searchParams: Prom
     <div className="mx-auto max-w-[1680px] space-y-5">
       <PageHeader
         title="Rencana kegiatan"
-        description="Daftar rencana kegiatan yang sudah diinput UPT beserta lampirannya. Bila surat perintah atau rencana pengamanan belum ada, pilih &ldquo;Lengkapi dokumen&rdquo; untuk mengunggah pindaian aslinya ke banyak sesi sekaligus."
+        description="Daftar rencana kegiatan yang sudah diinput UPT. Klik kode kegiatan untuk melihat rincian sesi dan melengkapi surat perintah atau rencana pengamanan."
       />
 
       {!cak.terkunci && <PilihUpt kanwil={cak.kanwil} upt={cak.upt} kanwilDipilih={cak.kanwilDipilih} uptDipilih={cak.uptDipilih} jaga={{ q: kata, jenis, status, dari, sampai }} />}
@@ -107,12 +107,11 @@ export default async function RencanaPage({ searchParams }: { searchParams: Prom
                 <th className="px-3 py-2.5 text-right font-medium">Luas (ha)</th>
                 <th className="px-3 py-2.5 font-medium">Status</th>
                 <th className="px-3 py-2.5 text-right font-medium">Sesi</th>
-                <th className="px-3 py-2.5 font-medium">Lampiran</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-border/60">
               {baris.length === 0 && (
-                <tr><td colSpan={tampilUpt ? 8 : 7} className="px-4 py-10 text-center text-muted-foreground">Tidak ada rencana kegiatan yang cocok.</td></tr>
+                <tr><td colSpan={tampilUpt ? 7 : 6} className="px-4 py-10 text-center text-muted-foreground">Tidak ada rencana kegiatan yang cocok.</td></tr>
               )}
               {baris.map((r) => {
                 const st = statusRencana(r.tanggal_mulai ?? hariIni, r.rencana_berakhir, hariIni);
@@ -133,15 +132,6 @@ export default async function RencanaPage({ searchParams }: { searchParams: Prom
                     <td className="px-3 py-3 text-right tabular-nums">{r.luas_lahan_ha ?? "-"}</td>
                     <td className="px-3 py-3"><Pill tone={TONE[st]}>{LABEL_STATUS_RENCANA[st]}</Pill></td>
                     <td className="px-3 py-3 text-right tabular-nums">{r.jumlah_sesi}</td>
-                    <td className="px-3 py-3">
-                      <div className="flex flex-col gap-1">
-                        {r.surat_sesi_id ? <a href={`/dokumen/${r.surat_sesi_id}/surat_perintah`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-primary hover:underline"><FileText className="h-3.5 w-3.5" aria-hidden />Surat perintah{(r.jumlah_surat ?? 0) > 1 ? ` (${r.jumlah_surat})` : ""}</a> : <span className="text-xs text-muted-foreground">Surat perintah belum ada</span>}
-                        {r.rencana_sesi_id ? <a href={`/dokumen/${r.rencana_sesi_id}/rencana_pengamanan`} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-primary hover:underline"><FileText className="h-3.5 w-3.5" aria-hidden />Rencana pengamanan{(r.jumlah_rencana ?? 0) > 1 ? ` (${r.jumlah_rencana})` : ""}</a> : <span className="text-xs text-muted-foreground">Rencana pengamanan belum ada</span>}
-                        {(!r.surat_sesi_id || !r.rencana_sesi_id) && (user.role === "administrator" || (user.role === "operator" && user.kodeUpt === r.kode_upt)) && (
-                          <Link href={`/rencana/${r.activity_id}#lengkapi-dokumen`} className="mt-0.5 inline-flex min-h-8 items-center text-xs font-semibold text-primary hover:underline">Lengkapi dokumen →</Link>
-                        )}
-                      </div>
-                    </td>
                   </tr>
                 );
               })}
