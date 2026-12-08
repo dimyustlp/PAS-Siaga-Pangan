@@ -41,9 +41,12 @@ export function Field({
   children: React.ReactNode;
 }) {
   const idPetunjuk = htmlFor ? `${htmlFor}-petunjuk` : undefined;
+  // Label lama yang menulis "*" sendiri: bintangnya dilepas dan diganti tanda otomatis agar tidak muncul dua kali.
+  const wajibManual = /\s*\*\s*$/.test(label);
+  const teks = wajibManual ? label.replace(/\s*\*\s*$/, "") : label;
   return (
-    <div className={cn("isian space-y-1.5", className)} data-galat={galat ? "" : undefined}>
-      <Label htmlFor={htmlFor}>{label}</Label>
+    <div className={cn("isian space-y-1.5", wajibManual && "isian-wajib", className)} data-galat={galat ? "" : undefined}>
+      <Label htmlFor={htmlFor}>{teks}</Label>
       {children}
       {galat ? (
         <p id={idPetunjuk} role="alert" className="text-xs font-medium text-[hsl(0_70%_40%)]">{galat}</p>
