@@ -3,7 +3,7 @@ import { Download, FileCheck2 } from "lucide-react";
 import { PilihUpt } from "@/components/shared/pilih-upt";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
-import { Alert, PageHeader, Pill } from "@/components/ui/form";
+import { Alert, PageHeader } from "@/components/ui/form";
 import { TabelCari } from "@/components/ui/tabel-cari";
 import { requireUser } from "@/lib/auth";
 import { ambilCakupan } from "@/lib/data/cakupan";
@@ -58,12 +58,6 @@ export default async function DaftarLaporanPage({ searchParams }: { searchParams
     return (disahkan.get(s.session_id!) ? "sah" : n === 4 ? "menunggu" : n > 0 ? "berjalan" : "belum") === st;
   }).length;
 
-  const LABEL: Record<string, { t: string; tone: "hijau" | "kuning" | "biru" | "netral" }> = {
-    sah: { t: "Disahkan", tone: "hijau" },
-    menunggu: { t: "Menunggu pengesahan", tone: "kuning" },
-    berjalan: { t: "Tahap berjalan", tone: "biru" },
-    belum: { t: "Belum mulai", tone: "netral" },
-  };
   const sp = new URLSearchParams({ ...(cak.kanwilDipilih ? { kanwil: cak.kanwilDipilih } : {}), ...(cak.uptDipilih ? { upt: cak.uptDipilih } : {}) });
 
   return (
@@ -88,7 +82,7 @@ export default async function DaftarLaporanPage({ searchParams }: { searchParams
       <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-soft">
         <TabelCari className="w-full min-w-[58rem] text-sm">
           <thead className="bg-secondary/80 text-left text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
-            <tr><th className="px-3 py-2">Tanggal</th><th className="px-3 py-2">Kegiatan</th>{!cak.terkunci && <th className="px-3 py-2">UPT</th>}<th className="px-3 py-2">Tahap</th><th className="px-3 py-2">Lampiran</th><th className="px-3 py-2">Status</th><th className="px-3 py-2">Laporan</th><th className="px-3 py-2" /></tr>
+            <tr><th className="px-3 py-2">Tanggal</th><th className="px-3 py-2">Kegiatan</th>{!cak.terkunci && <th className="px-3 py-2">UPT</th>}<th className="px-3 py-2">Status</th><th className="px-3 py-2" /></tr>
           </thead>
           <tbody className="divide-y">
             {baris.map((s) => (
@@ -96,13 +90,7 @@ export default async function DaftarLaporanPage({ searchParams }: { searchParams
                 <td className="px-3 py-2.5 tabular-nums">{fmtTanggalPendek(s.tanggal_sesi)}</td>
                 <td className="px-3 py-2.5"><p className="font-medium">{labelJenis(s.jenis_kegiatan, s.detail_kegiatan)} · {s.lokasi_nama}</p><p className="text-xs text-muted-foreground">{s.kode_kegiatan}{s.latihan ? " · LATIHAN" : ""} · {s.jumlah_narapidana} WB</p></td>
                 {!cak.terkunci && <td className="px-3 py-2.5 text-xs">{s.upt_nama ?? s.kode_upt}</td>}
-                <td className="px-3 py-2.5">
-                  <div className="flex gap-1" aria-label={`${s.n} dari 4 tahap`}>{[1, 2, 3, 4].map((i) => <span key={i} className={`h-2 w-6 rounded-full ${i <= s.n ? "bg-status-hijau" : "bg-ink/10"}`} />)}</div>
-                  <p className="mt-1 text-xs text-muted-foreground">{s.n}/4 tahap</p>
-                </td>
-                <td className="px-3 py-2.5 tabular-nums">{s.lamp}</td>
                 <td className="px-3 py-2.5">{s.status_keamanan && <StatusBadge status={s.status_keamanan} />}</td>
-                <td className="px-3 py-2.5"><Pill tone={LABEL[s.st].tone}>{LABEL[s.st].t}</Pill></td>
                 <td className="px-3 py-2.5 text-right"><Link href={`/sesi/${s.session_id}/laporan`} className="inline-flex items-center gap-1 font-semibold text-primary hover:underline"><FileCheck2 className="h-4 w-4" aria-hidden />Buka</Link></td>
               </tr>
             ))}
