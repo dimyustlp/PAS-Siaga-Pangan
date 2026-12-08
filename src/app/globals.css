@@ -518,6 +518,7 @@ main details > summary:hover { color: #2D6A4F; }
 }
 
 /* ===== Formulir: tanda wajib otomatis dan isian salah ===== */
+.isian-wajib > label::after,
 .isian:has(> :is(input, select, textarea):required, > * :is(input, select, textarea):required) > label::after {
   content: " *";
   color: hsl(0 72% 45%);
