@@ -9,6 +9,7 @@ import { AlurKerja } from "@/components/shared/alur-kerja";
 import { PanelPeran } from "@/components/dasbor/panel-peran";
 import { RealtimeRefresh } from "@/components/shared/realtime-refresh";
 import { SesiTabel } from "@/components/shared/session-panels";
+import { RincianKegiatan, susunRincian, type InfoKegiatan } from "@/components/dasbor/rincian-kegiatan";
 import { BeritaBerjalan } from "@/components/shared/berita-berjalan";
 import { DeretSektor, MotifPangan } from "@/components/layout/motif-pangan";
 import { perhatianSesi, skorUrgensi, type Overview } from "@/lib/domain/attention";
@@ -134,6 +135,13 @@ export default async function DasborPage({ searchParams }: { searchParams: Promi
   const menungguSah = rows.filter((r) => nTahap.get(r.session_id!) === 4 && !disahkan.has(r.session_id!));
   const tanpaPetugas = new Set((sah.data ?? []).filter((s) => (s.petugas_ids ?? []).length === 0).map((s) => s.id));
   const tanpaPengawal = aktif.filter((r) => tanpaPetugas.has(r.session_id!));
+  // Rincian per kegiatan untuk dasbor Pusat dan Kanwil (kolom mengikuti laporan monitoring).
+  const idKeg = [...new Set(rows.map((r) => r.activity_id).filter(Boolean) as string[])].slice(0, 300);
+  const infoKeg = new Map<string, InfoKegiatan>();
+  if (luas && idKeg.length) {
+    const { data: kg } = await supabase.from("activities").select("id,komoditas,jam_kegiatan,jam_kembali").in("id", idKeg);
+    (kg ?? []).forEach((k) => infoKeg.set(k.id, k as InfoKegiatan));
+  }
   const peranUpt = user.role === "ka_upt" || user.role === "kepala_pengamanan" || user.role === "operator" ? user.role : null;
 
   function tambah(map: Map<string, Rekap>, r: Overview, kunci: string, nama: string, href: string) {
@@ -329,10 +337,17 @@ export default async function DasborPage({ searchParams }: { searchParams: Promi
         </section>
       )}
 
-      <section aria-label="Daftar sesi" className="space-y-3">
-        <h2 className="text-lg font-semibold tracking-tight">Sesi kegiatan</h2>
-        <SesiTabel rows={urut} now={now} tampilkanUpt={luas} />
-      </section>
+      {luas ? (
+        <section aria-label="Rincian kegiatan" className="space-y-3">
+          <h2 className="text-lg font-semibold tracking-tight">Rincian kegiatan</h2>
+          <RincianKegiatan baris={susunRincian(rows, infoKeg)} />
+        </section>
+      ) : (
+        <section aria-label="Daftar sesi" className="space-y-3">
+          <h2 className="text-lg font-semibold tracking-tight">Sesi kegiatan</h2>
+          <SesiTabel rows={urut} now={now} tampilkanUpt={luas} />
+        </section>
+      )}
     </div>
   );
 }
