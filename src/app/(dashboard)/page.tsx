@@ -55,7 +55,7 @@ function TabelRekap({ judul, kolom, data }: { judul: string; kolom: string; data
     <section className="space-y-3" aria-label={judul}>
       <h2 className="text-lg font-semibold tracking-tight">{judul}</h2>
       <div className="overflow-x-auto rounded-2xl border border-border/70 bg-card shadow-soft">
-        <TabelCari className="w-full min-w-[48rem] text-sm">
+        <TabelCari className="w-full min-w-[44rem] text-sm">
           <thead className="bg-secondary/80 text-[0.6875rem] font-semibold uppercase tracking-wider text-muted-foreground">
             <tr>
               <th className="px-3 py-2 text-left">{kolom}</th>
@@ -64,7 +64,6 @@ function TabelRekap({ judul, kolom, data }: { judul: string; kolom: string; data
               <th className="px-3 py-2 text-[hsl(34_92%_30%)]">Kuning</th>
               <th className="px-3 py-2 text-status-merah">Merah</th>
               <th className="px-3 py-2 text-status-kritis">Kritis</th>
-              <th className="px-3 py-2">Menunggu izin</th>
               <th className="px-3 py-2">Perlu perhatian</th>
               <th className="px-3 py-2" />
             </tr>
@@ -78,7 +77,6 @@ function TabelRekap({ judul, kolom, data }: { judul: string; kolom: string; data
                 {sel(r.kuning, "text-[hsl(34_92%_30%)]")}
                 {sel(r.merah, "font-bold text-status-merah")}
                 {sel(r.kritis, "font-bold text-status-kritis")}
-                {sel(r.menunggu, "")}
                 {sel(r.perhatian, "text-[hsl(34_92%_30%)]")}
                 <td className="px-3 py-2 text-right"><Link href={r.href} className="inline-flex items-center text-xs font-semibold text-primary hover:underline">Lihat<ChevronRight className="h-3.5 w-3.5" aria-hidden /></Link></td>
               </tr>
@@ -263,8 +261,8 @@ export default async function DasborPage({ searchParams }: { searchParams: Promi
       )}
 
       {user.role !== "operator" && user.role !== "kepala_pengamanan" && (
-      <section aria-label="Ringkasan perhatian" className="muncul grid gap-3 sm:grid-cols-2 md:gap-4 lg:grid-cols-4">
-        <StatCard icon={ClipboardCheck} nada="biru" nilai={menunggu} label="menunggu keputusan kesiapan" />
+      <section aria-label="Ringkasan perhatian" className={cn("muncul grid gap-3 sm:grid-cols-2 md:gap-4", luas ? "lg:grid-cols-3" : "lg:grid-cols-4")}>
+        {!luas && <StatCard icon={ClipboardCheck} nada="biru" nilai={menunggu} label="menunggu keputusan kesiapan" />}
         <StatCard icon={OctagonAlert} nada="kuning" nilai={perlu.length} label="kegiatan perlu perhatian" />
         <Link href="/laporan?status=menunggu" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><StatCard icon={FileCheck2} nada="teal" nilai={menungguSah.length} label="laporan menunggu pengesahan" /></Link>
         <Link href="/gelang" className="block rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><StatCard icon={tlTerlambat > 0 ? Clock : BellRing} nada={alarmMenunggu > 0 ? "kritis" : "hijau"} nilai={alarmMenunggu} label={`alarm gelang menunggu konfirmasi${tlTerlambat ? ` · ${tlTerlambat} tindak lanjut lewat tenggat` : ""}`} /></Link>
